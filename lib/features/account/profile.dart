@@ -1,6 +1,8 @@
 import '../../ui/kit.dart';
 import '../settings/settings_cubit.dart';
 import '../studio/studio.dart';
+import '../notifications/inbox.dart';
+import '../notifications/notice_cubit.dart';
 import '../catalog/explore.dart';
 import 'account_bloc.dart';
 import 'auth.dart';
@@ -149,6 +151,13 @@ class ProfilePage extends StatelessWidget {
                 onTap: () =>
                     context.read<SettingsCubit>().language(!context.ar),
               ),
+              if (player != null && context.read<NoticeCubit?>() != null)
+                _tile(
+                  context,
+                  Icons.notifications_none_rounded,
+                  l.notices,
+                  () => context.pushPage(const Inbox()),
+                ),
               SwitchListTile(
                 secondary: Icon(context.dark ? I.moonStars : I.sun),
                 title: Text(l.darkMode),
@@ -179,7 +188,7 @@ class ProfilePage extends StatelessWidget {
                             onPressed: () => showLicensePage(
                               context: context,
                               applicationName: 'Playzo',
-                              applicationVersion: '1.2.0',
+                              applicationVersion: '1.3.0',
                             ),
                           ),
                         ],

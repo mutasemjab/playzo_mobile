@@ -8,7 +8,7 @@
 
 المشروع في `C:\Users\m.jaber\Desktop\playzo`. ثُبّتت الأدوات في `%LOCALAPPDATA%\Playzo\sdk` من دون تغيير PATH العام. السكربت يختار Flutter وJDK وAndroid SDK لجلسة PowerShell الحالية. تم تجهيز إعدادات VS Code في مجلد المشروع.
 
-الإصدار `1.2.0+3` يتصل افتراضيًا بـ `https://playzo.mutasemjaber.online/api/v1`. لا يحتاج إلى كابل بعد التثبيت. يمكن تثبيت `build/preview/Playzo-Android-arm64.apk` على هاتف ARM64 و`Playzo-Android-x64.apk` على محاكي x64. هذه ملفات Profile للتجربة.
+الإصدار `1.3.0+4` يتصل افتراضيًا بـ `https://playzo.mutasemjaber.online/api/v1`. لا يحتاج إلى كابل بعد التثبيت. يمكن تثبيت `build/preview/Playzo-Android-arm64.apk` على هاتف ARM64 و`Playzo-Android-x64.apk` على محاكي x64. هذه ملفات Profile للتجربة.
 
 ```powershell
 . .\tool\environment.ps1
@@ -17,6 +17,12 @@
 ```
 
 للتطوير مع Laravel المحلي مرّر `-ApiUrl http://10.0.2.2:8000/api/v1` إلى مهمة Emulator. لمهمة Usb استخدم `-ApiUrl http://127.0.0.1:8000/api/v1` لتفعيل adb reverse.
+
+## الإشعارات
+
+من الجرس بعد تسجيل الدخول، فعّل إشعارات هذا الجهاز. تقدر تتحكم بتذكيرات التحديات بشكل مستقل. يفتح الضغط على الإشعار الرسالة أو اللعبة المرتبطة بها. راجع [خطوات التفعيل](docs/notifications.md) قبل تشغيل الخادم.
+ 
+[صندوق الإشعارات](docs/screenshots/inbox.png) · [مثال Android](docs/screenshots/android-push.png) · [لوحة الإرسال](docs/screenshots/admin-notifications.png)
 
 ## تسجيل اللاعبين
 

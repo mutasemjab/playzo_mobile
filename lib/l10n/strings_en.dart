@@ -341,7 +341,7 @@ class StringsEn extends Strings {
 
   @override
   String get privacyBody =>
-      'When you sign in, we record games, session times, estimated play duration, scores, saves and preferences. Authorized admins review play history for analytics and recommendations. You can play as a guest without linking rounds to your account. Your name, title and scores may appear on rankings. Third-party games have their own policies. We never pass your account token to games.';
+      'When you sign in, we record games, session times, estimated play duration, scores, saves and preferences. Authorized admins review play history for analytics and recommendations. You can play as a guest without linking rounds to your account. Your name, title and scores may appear on rankings. Third-party games have their own policies. We never pass your account token to games. When you turn on notifications we use Firebase and store the app installation ID, language and platform for delivery. Signing out or unsubscribing disconnects this device.';
 
   @override
   String get licenses => 'Open-source licenses';
@@ -595,4 +595,35 @@ class StringsEn extends Strings {
   @override
   String get logoutProblem =>
       'Signed out on this device. Server revocation could not be confirmed.';
+
+  @override
+  String get notices => 'Notifications';
+
+  @override
+  String get viewNotice => 'View';
+
+  @override
+  String get noNotices => 'No notifications yet';
+
+  @override
+  String get pushOn => 'Device notifications';
+
+  @override
+  String get pushHint =>
+      'Get game updates on this device. Turn them off at any time.';
+
+  @override
+  String get pushChallenges => 'Challenge reminders';
+
+  @override
+  String get pushDenied =>
+      'Allow Playzo notifications in device settings, then try again.';
+
+  @override
+  String get pushUnavailable =>
+      'Push isn’t configured for this build. You can still read your inbox.';
+
+  @override
+  String get pushError =>
+      'Could not update notifications. Check your connection and try again.';
 }

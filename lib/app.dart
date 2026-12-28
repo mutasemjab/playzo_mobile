@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'core/environment.dart';
 import 'features/account/account_bloc.dart';
+import 'features/notifications/inbox.dart';
 import 'features/account/profile.dart';
 import 'features/arena/arena.dart';
 import 'features/catalog/catalog_bloc.dart';
@@ -65,7 +66,7 @@ class PlayzoApp extends StatelessWidget {
               localizationsDelegates: Strings.localizationsDelegates,
               themeAnimationDuration: const Duration(milliseconds: 330),
               themeAnimationCurve: Curves.easeOutCubic,
-              home: const _Start(),
+              home: const NoticeHost(_Start()),
             );
           },
         ),

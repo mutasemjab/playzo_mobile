@@ -5,6 +5,8 @@ import '../../ui/kit.dart';
 import '../account/auth.dart';
 import '../account/account_bloc.dart';
 import '../arena/arena.dart';
+import '../notifications/inbox.dart';
+import '../notifications/notice_cubit.dart';
 import '../settings/settings_cubit.dart';
 import '../play/player.dart';
 import 'catalog_bloc.dart';
@@ -344,6 +346,10 @@ class _Header extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(width: 8),
+          ],
+          if (user != null && context.read<NoticeCubit?>() != null) ...[
+            const NoticeBell(),
             const SizedBox(width: 8),
           ],
           RoundButton(

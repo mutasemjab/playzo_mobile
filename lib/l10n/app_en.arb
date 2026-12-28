@@ -108,7 +108,7 @@
   "questGoal": "Reach the target in 3 different Originals today for 40 XP and 8 coins.",
   "questDone": "Triple complete! You earned 40 XP and 8 coins.",
   "activityNotice": "For signed-in players we record games, session times and results for recommendations and insights. Guest play is available.",
-  "privacyBody": "When you sign in, we record games, session times, estimated play duration, scores, saves and preferences. Authorized admins review play history for analytics and recommendations. You can play as a guest without linking rounds to your account. Your name, title and scores may appear on rankings. Third-party games have their own policies. We never pass your account token to games.",
+  "privacyBody": "When you sign in, we record games, session times, estimated play duration, scores, saves and preferences. Authorized admins review play history for analytics and recommendations. You can play as a guest without linking rounds to your account. Your name, title and scores may appear on rankings. Third-party games have their own policies. We never pass your account token to games. When you turn on notifications we use Firebase and store the app installation ID, language and platform for delivery. Signing out or unsubscribing disconnects this device.",
   "licenses": "Open-source licenses",
   "studio": "Creator studio",
   "submit": "Submit a game",
@@ -189,5 +189,14 @@
   "resume": "Continue",
   "video": "Video preview",
   "unavailable": "This build needs a valid HTTPS API address.",
-  "logoutProblem": "Signed out on this device. Server revocation could not be confirmed."
+  "logoutProblem": "Signed out on this device. Server revocation could not be confirmed.",
+  "notices": "Notifications",
+  "viewNotice": "View",
+  "noNotices": "No notifications yet",
+  "pushOn": "Device notifications",
+  "pushHint": "Get game updates on this device. Turn them off at any time.",
+  "pushChallenges": "Challenge reminders",
+  "pushDenied": "Allow Playzo notifications in device settings, then try again.",
+  "pushUnavailable": "Push isn’t configured for this build. You can still read your inbox.",
+  "pushError": "Could not update notifications. Check your connection and try again."
 }

@@ -6,6 +6,7 @@ import 'package:playzo/data/accounts_api.dart';
 import 'package:playzo/data/arena_api.dart';
 import 'package:playzo/data/catalog_api.dart';
 import 'package:playzo/data/client.dart';
+import 'package:playzo/data/notices_api.dart';
 import 'package:playzo/data/studio_api.dart';
 import 'package:playzo/domain/models.dart';
 
@@ -83,6 +84,11 @@ void main() {
       region: 'JO',
       ticket: registration.ticket,
     );
+    final notices = NoticesApi(client);
+    expect((await notices.list()).items, isEmpty);
+    await notices.subscribe('c0123456789ABCDEFGHIJK', 'android', 'ar', true);
+    await notices.subscribe('c0123456789ABCDEFGHIJK', 'android', 'en', false);
+    await notices.unsubscribe();
     expect(user.phone, '+962${phone.substring(1)}');
     expect((await accounts.restore())?.id, user.id);
     final edited = await accounts.update(

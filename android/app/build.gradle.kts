@@ -7,6 +7,10 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+if (file("google-services.json").isFile) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 val defines = providers.gradleProperty("dart-defines").orNull.orEmpty()
     .split(",").filter(String::isNotBlank).map {
         String(Base64.getDecoder().decode(it), Charsets.UTF_8)

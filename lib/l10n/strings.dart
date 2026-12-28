@@ -745,7 +745,7 @@ abstract class Strings {
   /// No description provided for @privacyBody.
   ///
   /// In en, this message translates to:
-  /// **'When you sign in, we record games, session times, estimated play duration, scores, saves and preferences. Authorized admins review play history for analytics and recommendations. You can play as a guest without linking rounds to your account. Your name, title and scores may appear on rankings. Third-party games have their own policies. We never pass your account token to games.'**
+  /// **'When you sign in, we record games, session times, estimated play duration, scores, saves and preferences. Authorized admins review play history for analytics and recommendations. You can play as a guest without linking rounds to your account. Your name, title and scores may appear on rankings. Third-party games have their own policies. We never pass your account token to games. When you turn on notifications we use Firebase and store the app installation ID, language and platform for delivery. Signing out or unsubscribing disconnects this device.'**
   String get privacyBody;
 
   /// No description provided for @licenses.
@@ -1233,6 +1233,60 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Signed out on this device. Server revocation could not be confirmed.'**
   String get logoutProblem;
+
+  /// No description provided for @notices.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notices;
+
+  /// No description provided for @viewNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get viewNotice;
+
+  /// No description provided for @noNotices.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get noNotices;
+
+  /// No description provided for @pushOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Device notifications'**
+  String get pushOn;
+
+  /// No description provided for @pushHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Get game updates on this device. Turn them off at any time.'**
+  String get pushHint;
+
+  /// No description provided for @pushChallenges.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge reminders'**
+  String get pushChallenges;
+
+  /// No description provided for @pushDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Playzo notifications in device settings, then try again.'**
+  String get pushDenied;
+
+  /// No description provided for @pushUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Push isn’t configured for this build. You can still read your inbox.'**
+  String get pushUnavailable;
+
+  /// No description provided for @pushError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update notifications. Check your connection and try again.'**
+  String get pushError;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

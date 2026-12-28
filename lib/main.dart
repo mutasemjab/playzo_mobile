@@ -5,6 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'core/environment.dart';
 import 'data/client.dart';
+import 'data/firebase_push.dart';
+import 'data/notices_api.dart';
+import 'features/notifications/notice_cubit.dart';
 import 'data/accounts_api.dart';
 import 'data/arena_api.dart';
 import 'data/catalog_api.dart';
@@ -45,7 +48,14 @@ Future<void> main() async {
         RepositoryProvider<Arena>(create: (_) => ArenaApi(client)),
         RepositoryProvider<Studio>(create: (_) => StudioApi(client)),
       ],
-      child: BlocProvider.value(value: settings, child: const PlayzoApp()),
+      child: BlocProvider(
+        create: (_) => NoticeCubit(
+          NoticesApi(client),
+          FirebasePush(),
+          LocalDevicePreferences(prefs, env.api.origin),
+        ),
+        child: BlocProvider.value(value: settings, child: const PlayzoApp()),
+      ),
     ),
   );
 }
