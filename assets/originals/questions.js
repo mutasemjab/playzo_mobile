@@ -1,0 +1,43 @@
+// The first option is the answer. The engine shuffles options before rendering.
+const quizBank = [
+ ['ما أكبر محيط على الأرض؟','Which ocean is largest?','الهادئ|Pacific','الهندي|Indian','الأطلسي|Atlantic','المتجمد|Arctic'],
+ ['ما الكوكب الأقرب للشمس؟','Which planet is nearest the Sun?','عطارد|Mercury','الزهرة|Venus','المريخ|Mars','الأرض|Earth'],
+ ['أي حيوان له ثلاثة قلوب؟','Which animal has three hearts?','الأخطبوط|Octopus','القط|Cat','النعامة|Ostrich','النمر|Tiger'],
+ ['أيّ عدد أوّلي؟','Which number is prime?','17','21','27','33'],
+ ['كم ضلعًا للمثمن؟','How many sides does an octagon have?','8','6','7','9'],
+ ['ما عاصمة المغرب؟','What is the capital of Morocco?','الرباط|Rabat','طنجة|Tangier','مراكش|Marrakesh','فاس|Fez'],
+ ['كم لونًا في قوس قزح بالتقسيم الشائع؟','How many colors are traditionally named in a rainbow?','7','5','6','8'],
+ ['أي غاز هو الأكثر وفرة في هواء الأرض؟','Which gas is most abundant in Earth’s air?','النيتروجين|Nitrogen','الأكسجين|Oxygen','الهيدروجين|Hydrogen','الهيليوم|Helium'],
+ ['ما العضو الذي يضخ الدم؟','Which organ pumps blood?','القلب|Heart','الكبد|Liver','الرئة|Lung','الكلية|Kidney'],
+ ['ما أصغر قارة من حيث المساحة؟','Which continent has the smallest land area?','أستراليا|Australia','أوروبا|Europe','آسيا|Asia','إفريقيا|Africa'],
+ ['كم مربعًا صغيرًا في رقعة الشطرنج؟','How many individual squares are on a chessboard?','64','48','60','72'],
+ ['كم ثانية في ربع ساعة؟','How many seconds in a quarter hour?','900','750','600','360'],
+ ['أي هذه الحيوانات من الثدييات؟','Which animal is a mammal?','الدلفين|Dolphin','القرش|Shark','التونة|Tuna','التمساح|Crocodile'],
+ ['ما عاصمة اليابان؟','What is the capital of Japan?','طوكيو|Tokyo','سيول|Seoul','بكين|Beijing','أوساكا|Osaka'],
+ ['أي آلة موسيقية لها مفاتيح سوداء وبيضاء؟','Which instrument has black and white keys?','البيانو|Piano','العود|Oud','الكمان|Violin','الناي|Flute'],
+ ['أي شكل بلا زوايا؟','Which shape has no corners?','دائرة|Circle','مربع|Square','مثلث|Triangle','مستطيل|Rectangle'],
+ ['أين تقع مدينة البتراء؟','Where is Petra?','الأردن|Jordan','مصر|Egypt','عمان|Oman','المغرب|Morocco'],
+ ['ما أكبر كوكب في مجموعتنا الشمسية؟','Which planet is the largest in our solar system?','المشتري|Jupiter','زحل|Saturn','الأرض|Earth','نبتون|Neptune'],
+ ['كم دقيقة في يوم كامل؟','How many minutes are in 24 hours?','1440','1200','1800','960'],
+ ['ما وحدة قياس شدة التيار الكهربائي؟','Which unit measures electric current?','أمبير|Ampere','فولت|Volt','واط|Watt','متر|Meter']
+];
+const factBank = [
+ ['للخفاش القدرة على الطيران.','Bats can fly.',true,'الخفاش من الثدييات الطائرة.','Bats are flying mammals.'],
+ ['الشمس كوكب.','The Sun is a planet.',false,'الشمس نجم.','The Sun is a star.'],
+ ['شباط دائمًا 28 يومًا.','February always has 28 days.',false,'في السنة الكبيسة له 29 يومًا.','A leap year gives February 29 days.'],
+ ['للعنكبوت ست أرجل.','Spiders have six legs.',false,'للعنكبوت ثماني أرجل.','Spiders have eight legs.'],
+ ['الصوت ينتقل في الفراغ.','Sound travels in a vacuum.',false,'يحتاج الصوت إلى وسط مادي.','Sound requires a material medium.'],
+ ['الحوت يتنفس الهواء.','Whales breathe air.',true,'للحيتان رئتان.','Whales have lungs.'],
+ ['مجموع زوايا مثلث مستوٍ 180 درجة.','A flat triangle has angles totaling 180°.',true,'تساوي الزوايا معًا زاوية مستقيمة.','Together the angles make a straight line.'],
+ ['العدد 1 عدد أولي.','One is prime.',false,'أصغر عدد أولي هو 2.','The smallest prime is 2.'],
+ ['الضوء أسرع من الصوت في الهواء.','Light travels faster than sound in air.',true,'نرى البرق قبل سماع الرعد.','We see lightning before hearing thunder.'],
+ ['للنعامة القدرة على الطيران.','Ostriches can fly.',false,'النعامة عدّاءة سريعة لا تطير.','Ostriches run but cannot fly.'],
+ ['البطريق يعيش في البرية قرب القطب الشمالي.','Penguins live wild near the North Pole.',false,'تعيش أغلب طيور البطريق في النصف الجنوبي.','Most penguins live in the Southern Hemisphere.'],
+ ['الزهرة أسخن من عطارد.','Venus is hotter than Mercury.',true,'يحبس غلاف الزهرة الجوي الحرارة.','The atmosphere of Venus traps heat.'],
+ ['كل مربع مستطيل.','Every square is a rectangle.',true,'للمربع أربع زوايا قائمة.','Squares have four right angles.'],
+ ['كل الأعداد الأولية فردية.','All primes are odd.',false,'العدد 2 أولي وزوجي.','Two is even and prime.'],
+ ['الصفر عدد زوجي.','Zero is even.',true,'يقبل القسمة على 2 دون باقٍ.','It divides by two with no remainder.'],
+ ['تدور الأرض حول محورها.','Earth rotates on its axis.',true,'وهذا ما يسبب تعاقب الليل والنهار.','This produces the day and night cycle.'],
+ ['الدقيقة الواحدة تحتوي على 100 ثانية.','One minute has 100 seconds.',false,'تحتوي الدقيقة على 60 ثانية.','One minute has 60 seconds.'],
+ ['القمر يعكس نور الشمس.','The Moon reflects sunlight.',true,'ضوء القمر الذي نراه يأتي من الشمس.','The moonlight we see comes from the Sun.']
+];

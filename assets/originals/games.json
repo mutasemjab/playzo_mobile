@@ -1,0 +1,272 @@
+{
+  "quiz": {
+    "name": "Quiz Spark",
+    "ar": "شرارة المعرفة",
+    "category": "trivia",
+    "description": "اختر الإجابة واطّلع على معلومة جديدة بعد كل سؤال.",
+    "english": "Pick the answer and discover a fact after every question.",
+    "symbol": "?",
+    "color": "854bff",
+    "end": "fc64ad"
+  },
+  "logic": {
+    "name": "True or Twist",
+    "ar": "صح أو خدعة",
+    "category": "trivia",
+    "description": "حقيقة أم خدعة؟ اختبر حدسك وصحّح المفاهيم الشائعة.",
+    "english": "Fact or fiction? Test your instincts and learn why.",
+    "symbol": "✓",
+    "color": "e74361",
+    "end": "ffc233"
+  },
+  "math": {
+    "name": "Math Dash",
+    "ar": "سباق الحساب",
+    "category": "numbers",
+    "description": "حلّ عمليات حسابية سريعة تزداد صعوبتها مع تقدّمك.",
+    "english": "Solve arithmetic puzzles that grow with your skill.",
+    "symbol": "+",
+    "color": "0068ce",
+    "end": "31ecca"
+  },
+  "pattern": {
+    "name": "Next Up",
+    "ar": "الرقم الناقص",
+    "category": "numbers",
+    "description": "اكتشف القاعدة وابحث عن الرقم التالي في السلسلة.",
+    "english": "Spot the hidden rule and complete the sequence.",
+    "symbol": "123",
+    "color": "4c41c4",
+    "end": "ff8991"
+  },
+  "memory": {
+    "name": "Echo Tiles",
+    "ar": "صدى الذاكرة",
+    "category": "memory",
+    "description": "راقب الأضواء ثم كرّرها بالترتيب نفسه.",
+    "english": "Watch the lights and repeat their sequence.",
+    "symbol": "✦",
+    "color": "ae3ae0",
+    "end": "5ad6ff"
+  },
+  "odd": {
+    "name": "Odd Dot",
+    "ar": "عين الصقر",
+    "category": "memory",
+    "description": "جد الرمز المختلف بين الأشكال، تزداد الشبكة صعوبةً كل مرة.",
+    "english": "Find the odd shape as the grid gets trickier.",
+    "symbol": "◆",
+    "color": "017685",
+    "end": "a4ea5c"
+  },
+  "ink": {
+    "name": "Ink Shift",
+    "ar": "خدعة الألوان",
+    "category": "puzzle",
+    "description": "ركّز على لون الحبر وتجاهل معنى الكلمة.",
+    "english": "Match the ink color and ignore the meaning of the word.",
+    "symbol": "✹",
+    "color": "ea3c79",
+    "end": "ffb121"
+  },
+  "twins": {
+    "name": "Star Twins",
+    "ar": "توأم النجوم",
+    "category": "memory",
+    "description": "اكشف البطاقات واجمع كل زوج بأقل محاولات.",
+    "english": "Turn over the tiles and match pairs before you run out of turns.",
+    "symbol": "twins",
+    "color": "284aa8",
+    "end": "49efd2"
+  },
+  "maze": {
+    "name": "Pocket Maze",
+    "ar": "متاهة الكنز",
+    "category": "puzzle",
+    "description": "افتح طريقك بين الجدران حتى تصل للماسة.",
+    "english": "Step through the maze and reach the diamond.",
+    "symbol": "maze",
+    "color": "ef405d",
+    "end": "ffc661"
+  },
+  "glow": {
+    "name": "Lights Down",
+    "ar": "أطفئ الأنوار",
+    "category": "strategy",
+    "description": "كل ضغطة تقلب الضوء وجيرانه. أطفئ اللوحة بالكامل.",
+    "english": "Flip a light and its neighbors to clear the board.",
+    "symbol": "glow",
+    "color": "6826de",
+    "end": "ff70f3"
+  },
+  "wire": {
+    "name": "Wire Way",
+    "ar": "وصلة كهرباء",
+    "category": "puzzle",
+    "description": "أدر القطع حتى تصل الطاقة من المدخل إلى المخرج.",
+    "english": "Rotate the wires to carry power from left to right.",
+    "symbol": "wire",
+    "color": "0f628c",
+    "end": "8afa61"
+  },
+  "basket": {
+    "name": "Exact Change",
+    "ar": "المبلغ بالضبط",
+    "category": "numbers",
+    "description": "اختر قطعًا تجمع قيمتها المبلغ المطلوب بالضبط.",
+    "english": "Pick coins that add up to the exact total.",
+    "symbol": "basket",
+    "color": "c83570",
+    "end": "ffbd45"
+  },
+  "order": {
+    "name": "Number Rush",
+    "ar": "رتّب بسرعة",
+    "category": "numbers",
+    "description": "المس الأرقام من الأصغر إلى الأكبر بأسرع وقت.",
+    "english": "Tap the scattered numbers in ascending order.",
+    "symbol": "order",
+    "color": "2948df",
+    "end": "2ee5fc"
+  },
+  "pulse": {
+    "name": "Pulse Stop",
+    "ar": "نقطة التوقيت",
+    "category": "arcade",
+    "description": "أوقف المؤشر داخل المساحة المضيئة في الوقت المناسب.",
+    "english": "Stop the moving marker inside the lit zone.",
+    "symbol": "pulse",
+    "color": "710bc0",
+    "end": "fc69c6"
+  },
+  "lanes": {
+    "name": "Lane Shift",
+    "ar": "مناورة",
+    "category": "racing",
+    "description": "بدّل المسار وتفادَ الحواجز حتى النهاية.",
+    "english": "Switch lanes and dodge the barriers to survive.",
+    "symbol": "lanes",
+    "color": "156391",
+    "end": "8b93ff"
+  },
+  "spark": {
+    "name": "Spark Hunt",
+    "ar": "صيّاد الوميض",
+    "category": "arcade",
+    "description": "الحق بالنجمة قبل أن تقفز لمكان آخر.",
+    "english": "Catch each star before it jumps to a new spot.",
+    "symbol": "spark",
+    "color": "dd4063",
+    "end": "ff8755"
+  },
+  "mirror": {
+    "name": "Mirror Point",
+    "ar": "تحدّي المرآة",
+    "category": "puzzle",
+    "description": "حدّد انعكاس النقطة عبر الخط المضيء.",
+    "english": "Find the reflection across the glowing line.",
+    "symbol": "mirror",
+    "color": "2b5388",
+    "end": "14dabb"
+  },
+  "trail": {
+    "name": "Light Trail",
+    "ar": "أثر الضوء",
+    "category": "memory",
+    "description": "راقب المسار ثم ارسمه بالضغط على المربعات بالترتيب.",
+    "english": "Study the path, then tap its steps in order.",
+    "symbol": "trail",
+    "color": "284aa8",
+    "end": "49efd2"
+  },
+  "reflex": {
+    "name": "Quick Signal",
+    "ar": "إشارة الانطلاق",
+    "category": "sports",
+    "description": "انتظر إشارة الانطلاق، ثم اضغط بأسرع ما يمكن.",
+    "english": "Wait for GO and test your reaction time.",
+    "symbol": "reflex",
+    "color": "ef405d",
+    "end": "ffc661"
+  },
+  "catcher": {
+    "name": "Gem Drop",
+    "ar": "مطر الجواهر",
+    "category": "arcade",
+    "description": "حرّك السلة لالتقاط الجواهر المتساقطة.",
+    "english": "Move your basket under the falling gems.",
+    "symbol": "catcher",
+    "color": "6826de",
+    "end": "ff70f3"
+  },
+  "slide": {
+    "name": "Slide Lab",
+    "ar": "المربعات المنزلقة",
+    "category": "puzzle",
+    "description": "حرّك القطع نحو الفراغ حتى تعود الأرقام إلى ترتيبها.",
+    "english": "Slide tiles into the gap to put the numbers back in order.",
+    "symbol": "slide",
+    "color": "0f628c",
+    "end": "8afa61"
+  },
+  "vault": {
+    "name": "Color Vault",
+    "ar": "خزنة الألوان",
+    "category": "strategy",
+    "description": "اكتشف ترتيب الرموز بمساعدة تلميحات كل محاولة.",
+    "english": "Deduce the hidden sequence from each row of clues.",
+    "symbol": "vault",
+    "color": "c83570",
+    "end": "ffbd45"
+  },
+  "slices": {
+    "name": "Slice Duel",
+    "ar": "مبارزة الكسور",
+    "category": "numbers",
+    "description": "قارن حصص الدوائر وحدّد الكسر الأكبر.",
+    "english": "Compare shaded portions and choose the larger fraction.",
+    "symbol": "slices",
+    "color": "2948df",
+    "end": "2ee5fc"
+  },
+  "balance": {
+    "name": "Sky Scales",
+    "ar": "ميزان السماء",
+    "category": "numbers",
+    "description": "استنتج وزن الشكل المجهول لتوازن الكفتين.",
+    "english": "Find the missing weight that balances the scales.",
+    "symbol": "balance",
+    "color": "710bc0",
+    "end": "fc69c6"
+  },
+  "shapes": {
+    "name": "Shape Storm",
+    "ar": "عاصفة الأشكال",
+    "category": "memory",
+    "description": "عدّ الأشكال المطلوبة وسط مجموعة تتغيّر كل مرة.",
+    "english": "Count the requested shapes among colorful distractions.",
+    "symbol": "shapes",
+    "color": "156391",
+    "end": "8b93ff"
+  },
+  "cups": {
+    "name": "Where’s Luna?",
+    "ar": "أين لونا؟",
+    "category": "memory",
+    "description": "راقب حركة الأكواب لتجد النجمة المختبئة.",
+    "english": "Follow the moving cups to find the hidden star.",
+    "symbol": "cups",
+    "color": "dd4063",
+    "end": "ff8755"
+  },
+  "words": {
+    "name": "Word Weave",
+    "ar": "رتّب الحروف",
+    "category": "trivia",
+    "description": "اقرأ التلميح ثم ركّب الكلمة من الحروف المبعثرة.",
+    "english": "Read the clue and assemble the hidden word.",
+    "symbol": "words",
+    "color": "2b5388",
+    "end": "14dabb"
+  }
+}

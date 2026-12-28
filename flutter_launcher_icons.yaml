@@ -1,0 +1,14 @@
+flutter_launcher_icons:
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  background_color_ios: "#10111a"
+  image_path: assets/art/mark.png
+  adaptive_icon_background: "#10111a"
+  adaptive_icon_foreground: assets/art/mark.png
+  adaptive_icon_foreground_inset: 21
+  web:
+    generate: true
+    image_path: assets/art/mark.png
+    background_color: "#10111a"
+    theme_color: "#10111a"

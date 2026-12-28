@@ -1,0 +1,302 @@
+[
+  {
+    "slug": "parking-master",
+    "category": "racing",
+    "name": "Parking Master",
+    "url": "https://mentogames.com/embed/parking-master"
+  },
+  {
+    "slug": "night-valet",
+    "category": "racing",
+    "name": "Night Valet",
+    "url": "https://mentogames.com/embed/night-valet"
+  },
+  {
+    "slug": "drift-master",
+    "category": "racing",
+    "name": "Drift Master",
+    "url": "https://mentogames.com/embed/drift-master"
+  },
+  {
+    "slug": "mento-nightline",
+    "category": "racing",
+    "name": "Mento Nightline",
+    "url": "https://mentogames.com/embed/mento-nightline"
+  },
+  {
+    "slug": "apex-run",
+    "category": "racing",
+    "name": "Apex Run",
+    "url": "https://mentogames.com/embed/apex-run"
+  },
+  {
+    "slug": "traffic-escape",
+    "category": "racing",
+    "name": "Traffic Escape",
+    "url": "https://mentogames.com/embed/traffic-escape"
+  },
+  {
+    "slug": "moto-weave",
+    "category": "racing",
+    "name": "Moto Weave",
+    "url": "https://mentogames.com/embed/moto-weave"
+  },
+  {
+    "slug": "river-jet",
+    "category": "racing",
+    "name": "River Jet",
+    "url": "https://mentogames.com/embed/river-jet"
+  },
+  {
+    "slug": "hill-climb",
+    "category": "racing",
+    "name": "Hill Climb",
+    "url": "https://mentogames.com/embed/hill-climb"
+  },
+  {
+    "slug": "flip-jump",
+    "category": "racing",
+    "name": "Flip Jump",
+    "url": "https://mentogames.com/embed/flip-jump"
+  },
+  {
+    "slug": "putt-park",
+    "category": "sports",
+    "name": "Putt Park",
+    "url": "https://mentogames.com/embed/putt-park"
+  },
+  {
+    "slug": "steady-aim",
+    "category": "sports",
+    "name": "Steady Aim",
+    "url": "https://mentogames.com/embed/steady-aim"
+  },
+  {
+    "slug": "iron-jab",
+    "category": "sports",
+    "name": "Iron Jab",
+    "url": "https://mentogames.com/embed/iron-jab"
+  },
+  {
+    "slug": "powder-rush",
+    "category": "sports",
+    "name": "Powder Rush",
+    "url": "https://mentogames.com/embed/powder-rush"
+  },
+  {
+    "slug": "spot-kick-duel",
+    "category": "sports",
+    "name": "Spot Kick Duel",
+    "url": "https://mentogames.com/embed/spot-kick-duel"
+  },
+  {
+    "slug": "prism-pop",
+    "category": "puzzle",
+    "name": "Prism Pop",
+    "url": "https://mentogames.com/embed/prism-pop"
+  },
+  {
+    "slug": "marble-maze",
+    "category": "puzzle",
+    "name": "Marble Maze",
+    "url": "https://mentogames.com/embed/marble-maze"
+  },
+  {
+    "slug": "minefield",
+    "category": "puzzle",
+    "name": "Minefield",
+    "url": "https://mentogames.com/embed/minefield"
+  },
+  {
+    "slug": "sweet-match",
+    "category": "puzzle",
+    "name": "Sweet Match",
+    "url": "https://mentogames.com/embed/sweet-match"
+  },
+  {
+    "slug": "tide-pipes",
+    "category": "puzzle",
+    "name": "Tide Pipes",
+    "url": "https://mentogames.com/embed/tide-pipes"
+  },
+  {
+    "slug": "world-tiles",
+    "category": "puzzle",
+    "name": "World Tiles",
+    "url": "https://mentogames.com/embed/world-tiles"
+  },
+  {
+    "slug": "merge-numbers",
+    "category": "puzzle",
+    "name": "Merge Numbers",
+    "url": "https://mentogames.com/embed/merge-numbers"
+  },
+  {
+    "slug": "sudoku",
+    "category": "puzzle",
+    "name": "Sudoku",
+    "url": "https://mentogames.com/embed/sudoku"
+  },
+  {
+    "slug": "word-vault",
+    "category": "puzzle",
+    "name": "Word Vault",
+    "url": "https://mentogames.com/embed/word-vault"
+  },
+  {
+    "slug": "weftword",
+    "category": "puzzle",
+    "name": "Weftword",
+    "url": "https://mentogames.com/embed/weftword"
+  },
+  {
+    "slug": "plankfolk",
+    "category": "strategy",
+    "name": "Plankfolk",
+    "url": "https://mentogames.com/embed/plankfolk"
+  },
+  {
+    "slug": "reversi",
+    "category": "strategy",
+    "name": "Reversi",
+    "url": "https://mentogames.com/embed/reversi"
+  },
+  {
+    "slug": "klondike-solitaire",
+    "category": "strategy",
+    "name": "Klondike Solitaire",
+    "url": "https://mentogames.com/embed/klondike-solitaire"
+  },
+  {
+    "slug": "wreck-arena",
+    "category": "physics",
+    "name": "Wreck Arena",
+    "url": "https://mentogames.com/embed/wreck-arena"
+  },
+  {
+    "slug": "cargo-run",
+    "category": "physics",
+    "name": "Cargo Run",
+    "url": "https://mentogames.com/embed/cargo-run"
+  },
+  {
+    "slug": "sky-stack",
+    "category": "physics",
+    "name": "Sky Stack",
+    "url": "https://mentogames.com/embed/sky-stack"
+  },
+  {
+    "slug": "wrecking-swing",
+    "category": "physics",
+    "name": "Wrecking Swing",
+    "url": "https://mentogames.com/embed/wrecking-swing"
+  },
+  {
+    "slug": "pinball-storm",
+    "category": "physics",
+    "name": "Pinball Storm",
+    "url": "https://mentogames.com/embed/pinball-storm"
+  },
+  {
+    "slug": "crowdsurge",
+    "category": "arcade",
+    "name": "Crowdsurge",
+    "url": "https://mentogames.com/embed/crowdsurge"
+  },
+  {
+    "slug": "roofline",
+    "category": "arcade",
+    "name": "Roofline",
+    "url": "https://mentogames.com/embed/roofline"
+  },
+  {
+    "slug": "flip-tunnel",
+    "category": "arcade",
+    "name": "Flip Tunnel",
+    "url": "https://mentogames.com/embed/flip-tunnel"
+  },
+  {
+    "slug": "canyon-glide",
+    "category": "arcade",
+    "name": "Canyon Glide",
+    "url": "https://mentogames.com/embed/canyon-glide"
+  },
+  {
+    "slug": "bladespin",
+    "category": "arcade",
+    "name": "Bladespin",
+    "url": "https://mentogames.com/embed/bladespin"
+  },
+  {
+    "slug": "bowclash",
+    "category": "arcade",
+    "name": "Bowclash",
+    "url": "https://mentogames.com/embed/bowclash"
+  },
+  {
+    "slug": "voltwing",
+    "category": "arcade",
+    "name": "Voltwing",
+    "url": "https://mentogames.com/embed/voltwing"
+  },
+  {
+    "slug": "hookline",
+    "category": "arcade",
+    "name": "Hookline",
+    "url": "https://mentogames.com/embed/hookline"
+  },
+  {
+    "slug": "orbit-hop",
+    "category": "arcade",
+    "name": "Orbit Hop",
+    "url": "https://mentogames.com/embed/orbit-hop"
+  },
+  {
+    "slug": "bomb-juggle",
+    "category": "arcade",
+    "name": "Bomb Juggle",
+    "url": "https://mentogames.com/embed/bomb-juggle"
+  },
+  {
+    "slug": "laser-grid",
+    "category": "arcade",
+    "name": "Laser Grid",
+    "url": "https://mentogames.com/embed/laser-grid"
+  },
+  {
+    "slug": "tank-volley",
+    "category": "arcade",
+    "name": "Tank Volley",
+    "url": "https://mentogames.com/embed/tank-volley"
+  },
+  {
+    "slug": "volt-chain",
+    "category": "arcade",
+    "name": "Volt Chain",
+    "url": "https://mentogames.com/embed/volt-chain"
+  },
+  {
+    "slug": "ring-out",
+    "category": "arcade",
+    "name": "Ring Out",
+    "url": "https://mentogames.com/embed/ring-out"
+  },
+  {
+    "slug": "bounce-blitz",
+    "category": "arcade",
+    "name": "Hopspire",
+    "url": "https://mentogames.com/embed/bounce-blitz"
+  },
+  {
+    "slug": "neon-serpent",
+    "category": "arcade",
+    "name": "Neon Serpent",
+    "url": "https://mentogames.com/embed/neon-serpent"
+  },
+  {
+    "slug": "floor-is-falling",
+    "category": "arcade",
+    "name": "Floor Is Falling",
+    "url": "https://mentogames.com/embed/floor-is-falling"
+  }
+]
