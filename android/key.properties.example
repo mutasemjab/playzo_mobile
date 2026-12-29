@@ -1,6 +1,0 @@
-# Copy to android/key.properties on a trusted build machine.
-# Use forward slashes in Windows paths. Keep the keystore outside this repository.
-storeFile=/absolute/path/playzo-upload.jks
-storePassword=
-keyAlias=upload
-keyPassword=
