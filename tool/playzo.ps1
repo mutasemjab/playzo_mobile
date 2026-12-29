@@ -77,6 +77,7 @@ try {
             Test-PlayzoApp
             $version = ((Get-Content pubspec.yaml | Select-String '^version:').Line -split ' ')[1]
             Invoke-PlayzoFlutter build appbundle --release --obfuscate "--split-debug-info=build/symbols/$version" @defines
+            Copy-Item -LiteralPath 'build/app/outputs/mapping/release/mapping.txt' -Destination "build/symbols/$version/mapping.txt"
         }
     }
 } finally {

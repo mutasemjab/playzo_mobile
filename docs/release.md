@@ -57,7 +57,9 @@ php -S 127.0.0.1:8116 -t public server.php
 .\tool\playzo.ps1 Release -ApiUrl https://playzo.mutasemjaber.online/api/v1
 ```
 
-ينتج الملف `build/app/outputs/bundle/release/app-release.aab`. احتفظ برموز فك التتبّع الموجودة في build/symbols مع رقم البناء وسجلات التوقيع في مكان خاص. استخدم مسار اختبار داخلي قبل التوزيع.
+ينتج الملف `build/app/outputs/bundle/release/app-release.aab`. يستخدم بناء الإصدار R8 مع قواعد ProGuard في `android/app/proguard-rules.pro` لتقليص شيفرة Java وKotlin وتمويه أسمائها وحذف الموارد غير المستخدمة.
+
+ينسخ أمر `Release` ملف `build/app/outputs/mapping/release/mapping.txt` إلى `build/symbols/<version>/` بجوار رموز Dart. احتفظ بنسخة خاصة من هذا المجلد مع ملف الإصدار قبل تنظيف المشروع أو إعادة البناء. استخدم `retrace` مع ملف `mapping.txt` المطابق للبناء لاستعادة أسماء الدوال وأرقام الأسطر في تقارير أعطال Android. استخدم مسار اختبار داخلي قبل التوزيع.
 
 ## iOS
 

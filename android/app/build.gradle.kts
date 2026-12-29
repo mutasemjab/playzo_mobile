@@ -11,6 +11,13 @@ if (file("google-services.json").isFile) {
     apply(plugin = "com.google.gms.google-services")
 }
 
+val signingFile = rootProject.file("key.properties")
+val releaseKeys = Properties().apply {
+    if (signingFile.isFile) signingFile.inputStream().use { load(it) }
+}
+val hasReleaseKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    .all { !releaseKeys.getProperty(it).isNullOrBlank() }
+
 val defines = providers.gradleProperty("dart-defines").orNull.orEmpty()
     .split(",").filter(String::isNotBlank).map {
         String(Base64.getDecoder().decode(it), Charsets.UTF_8)
@@ -18,9 +25,6 @@ val defines = providers.gradleProperty("dart-defines").orNull.orEmpty()
 val api = defines.lastOrNull { it.startsWith("API_BASE_URL=") }
     ?.substringAfter("=")?.trimEnd('/')?.let { URI(it) }
     ?: URI("https://playzo.mutasemjaber.online/api/v1")
-val releaseKeys = Properties()
-val keyFile = rootProject.file("key.properties")
-if (keyFile.isFile) keyFile.inputStream().use { releaseKeys.load(it) }
 
 android {
     namespace = "com.playzo.mutasem"
@@ -42,20 +46,25 @@ android {
         manifestPlaceholders["linksPath"] = (api.path?.removeSuffix("/api/v1") ?: "") + "/s/"
     }
 
-    signingConfigs {
-        if (keyFile.isFile) {
-            create("release") {
-                storeFile = rootProject.file(releaseKeys.getProperty("storeFile"))
-                storePassword = releaseKeys.getProperty("storePassword")
-                keyAlias = releaseKeys.getProperty("keyAlias")
-                keyPassword = releaseKeys.getProperty("keyPassword")
-            }
-        }
+    val releaseSigning = signingConfigs.create("release") {
+        storeFile = releaseKeys.getProperty("storeFile")?.let { rootProject.file(it) }
+        storePassword = releaseKeys.getProperty("storePassword")
+        keyAlias = releaseKeys.getProperty("keyAlias")
+        keyPassword = releaseKeys.getProperty("keyPassword")
     }
 
     buildTypes {
+        // CI can still build debug APKs without the private upload key.
+        configureEach {
+            if (hasReleaseKeys) signingConfig = releaseSigning
+        }
         release {
-            signingConfig = signingConfigs.findByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }
@@ -64,11 +73,9 @@ val verifyRelease = tasks.register("verifyPlayzoRelease") {
     val validApi = api.scheme == "https" && !api.host.isNullOrBlank() &&
         api.host !in setOf("localhost", "127.0.0.1", "10.0.2.2", "example.invalid", "[::1]") &&
         api.path.endsWith("/api/v1") && api.userInfo == null && api.query == null && api.fragment == null
-    val signed = keyFile.isFile && listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
-        .all { !releaseKeys.getProperty(it).isNullOrBlank() }
     doLast {
         check(validApi) { "Set --dart-define=API_BASE_URL=https://your-host/api/v1 for release." }
-        check(signed) { "Release requires the Playzo upload key. See android/key.properties.example." }
+        check(hasReleaseKeys) { "Release requires the Playzo upload key. See android/key.properties.example." }
     }
 }
 tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(verifyRelease) }
@@ -81,4 +88,11 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Use the same messaging SDK version selected by FlutterFire.
+dependencies {
+    val firebaseBom = rootProject.project(":firebase_core").property("FirebaseSDKVersion")
+    implementation(platform("com.google.firebase:firebase-bom:$firebaseBom"))
+    implementation("com.google.firebase:firebase-messaging")
 }
