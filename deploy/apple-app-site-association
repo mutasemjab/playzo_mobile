@@ -3,7 +3,7 @@
     "apps": [],
     "details": [
       {
-        "appID": "TEAM_ID.com.playzo.app",
+        "appID": "TEAM_ID.com.playzo.mutasem",
         "paths": [
           "/s/*"
         ]

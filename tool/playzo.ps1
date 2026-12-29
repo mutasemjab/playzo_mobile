@@ -62,7 +62,7 @@ try {
                 $apk = Join-Path $root 'build\preview\Playzo-Android-arm64.apk'
                 if (!(Test-Path -LiteralPath $apk)) { throw 'USB APK not found. Run the Usb task instead.' }
                 Invoke-PlayzoAdb install -r $apk
-                Invoke-PlayzoAdb shell am start -n com.playzo.app/.MainActivity
+                Invoke-PlayzoAdb shell am start -n com.playzo.mutasem/.MainActivity
             } else {
                 Invoke-PlayzoFlutter run -d $Device @defines
             }

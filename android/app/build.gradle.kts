@@ -23,7 +23,7 @@ val keyFile = rootProject.file("key.properties")
 if (keyFile.isFile) keyFile.inputStream().use { releaseKeys.load(it) }
 
 android {
-    namespace = "com.playzo.app"
+    namespace = "com.playzo.mutasem"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -33,7 +33,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.playzo.app"
+        applicationId = "com.playzo.mutasem"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

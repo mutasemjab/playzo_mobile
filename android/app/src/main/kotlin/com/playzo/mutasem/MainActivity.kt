@@ -1,4 +1,4 @@
-package com.playzo.app
+package com.playzo.mutasem
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
