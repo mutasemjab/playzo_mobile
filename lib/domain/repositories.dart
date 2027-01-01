@@ -46,9 +46,19 @@ abstract interface class Catalog {
     int? category,
     String? search,
     List<int> exclude = const [],
+    bool reel = false,
   });
+
+  /// A game reached the screen. The reel shows it again only after all others.
+  void seen(int id);
   Future<GamePage> details(int id);
-  Future<void> save(int id, {bool? favorite, int? rating, Object? progress});
+  Future<void> save(
+    int id, {
+    bool? favorite,
+    bool? liked,
+    int? rating,
+    Object? progress,
+  });
   Future<ShareCard> share(int id, {String? sessionId});
   Future<Invitation> invite(String code);
 }
@@ -62,9 +72,32 @@ abstract interface class Arena {
     String? code,
     int page = 1,
   });
-  Future<Round> start(int gameId, {int? challengeId, String? code});
-  Future<void> pulse(String sessionId, {bool leave = false});
+  Future<Round> start(
+    int gameId, {
+    int? challengeId,
+    String? code,
+    bool live = false,
+  });
+
+  /// Returns a player waiting to watch this round, if there is one.
+  Future<WatchRequest?> pulse(
+    String sessionId, {
+    bool leave = false,
+    String? watchId,
+  });
   Future<Result> finish(String sessionId, {int? score, String? signature});
+}
+
+abstract interface class Live {
+  Future<LiveRoom> players();
+  Future<String> ask(int player, String offer);
+  Future<({String status, String? answer})> watch(String id);
+  Future<void> decide(
+    String id,
+    String status, {
+    String? answer,
+    bool report = false,
+  });
 }
 
 abstract interface class Studio {

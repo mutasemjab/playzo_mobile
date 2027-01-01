@@ -30,7 +30,21 @@
 	<array>
 		<string>ar</string>
 		<string>en</string>
+		<string>zh</string>
+		<string>hi</string>
+		<string>es</string>
+		<string>fr</string>
+		<string>bn</string>
+		<string>pt</string>
+		<string>ru</string>
+		<string>ur</string>
+		<string>id</string>
+		<string>de</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Talk with the player who is watching your game or whose game you are watching.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Playzo does not use the camera. The voice chat library references it.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

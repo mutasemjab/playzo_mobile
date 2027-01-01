@@ -196,7 +196,7 @@ class StringsAr extends Strings {
   String get emptySearch => 'جرّب اسمًا أو تصنيفًا آخر.';
 
   @override
-  String get emptyFavorites => 'اضغط على القلب في أي لعبة لتجدها هنا.';
+  String get emptyFavorites => 'اضغط علامة الحفظ على أي لعبة لتجدها هنا.';
 
   @override
   String get emptyArena => 'تحدّيات جديدة قريبًا.';
@@ -619,4 +619,118 @@ class StringsAr extends Strings {
   @override
   String get pushError =>
       'تعذّر تحديث إعدادات الإشعارات. تحقّق من اتصالك وحاول مجددًا.';
+
+  @override
+  String get like => 'أعجبني';
+
+  @override
+  String get unlike => 'إلغاء الإعجاب';
+
+  @override
+  String get options => 'خيارات';
+
+  @override
+  String get restart => 'إعادة الجولة';
+
+  @override
+  String get live => 'مباشر';
+
+  @override
+  String get liveEmpty => 'لا أحد يلعب مباشرة الآن';
+
+  @override
+  String get allowWatch => 'السماح بطلبات مشاهدتي';
+
+  @override
+  String get allowWatchHint =>
+      'لا يشاهدك أحد دون موافقتك، ومشاهد واحد فقط في كل مرة.';
+
+  @override
+  String get demoTitle => 'عروض لعب تلقائية';
+
+  @override
+  String get demoHint => 'روبوت يلعب وحده، وليس شخصًا حقيقيًا.';
+
+  @override
+  String get robot => 'روبوت';
+
+  @override
+  String wantsWatch(String name) {
+    return '$name يريد مشاهدة لعبك';
+  }
+
+  @override
+  String get accept => 'قبول';
+
+  @override
+  String get decline => 'رفض';
+
+  @override
+  String watchedBy(String name) {
+    return '$name يشاهدك الآن';
+  }
+
+  @override
+  String waitingFor(String name) {
+    return 'بانتظار موافقة $name…';
+  }
+
+  @override
+  String get watchDeclined => 'رُفض الطلب أو انتهت مهلته';
+
+  @override
+  String get watchBusy => 'هناك من يشاهد هذا اللاعب حاليًا';
+
+  @override
+  String get watchEnded => 'انتهت الجلسة';
+
+  @override
+  String get hostIdle => 'بانتظار اللعبة التالية…';
+
+  @override
+  String get removeViewer => 'إخراج المشاهد';
+
+  @override
+  String get writeMessage => 'اكتب رسالة';
+
+  @override
+  String get micOn => 'تشغيل الميكروفون';
+
+  @override
+  String get micOff => 'كتم الميكروفون';
+
+  @override
+  String get micDenied => 'اسمح باستخدام الميكروفون من إعدادات الجهاز.';
+
+  @override
+  String get report => 'حظر وإبلاغ';
+
+  @override
+  String get reported => 'تم حظر اللاعب والإبلاغ عنه';
+
+  @override
+  String get leave => 'خروج';
+
+  @override
+  String get openChat => 'فتح الدردشة';
+
+  @override
+  String get offlineReady => 'جاهزة بدون إنترنت';
+
+  @override
+  String get offlineRound => 'أنت بدون إنترنت. لم تُحفظ هذه النتيجة في حسابك.';
+
+  @override
+  String get playOffline => 'العب بدون إنترنت';
+
+  @override
+  String get livePrivacy =>
+      'عندما تقبل مشاهدًا يرى لعبتك ويمكنكما الدردشة كتابةً أو صوتًا. لا نسجّل اللعب أو الصوت أو الرسائل. يبقى الميكروفون مغلقًا حتى تشغّله.';
+
+  @override
+  String get connectionFailed => 'تعذّر الاتصال باللاعب. حاول مرة أخرى.';
+
+  @override
+  String get liveListed =>
+      'عند تفعيله يظهر اسمك ولعبتك الحالية في قائمة المباشر.';
 }

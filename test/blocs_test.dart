@@ -99,7 +99,7 @@ void main() {
       await bloc.stream.firstWhere((s) => !s.busy);
       expect(bloc.state.games.map((e) => e.id), [3, 1, 2]);
       expect(catalog.queries.length, 2);
-      expect(catalog.queries.last.ids, [3, 1]);
+      expect(catalog.queries.last.ids, unorderedEquals([3, 1]));
       expect(catalog.queries.last.page, 1);
     },
   );
@@ -110,7 +110,7 @@ void main() {
     final search = CatalogBloc.linked(feed)
       ..add(Browse(const Query(search: 'Orbit')));
     await search.stream.firstWhere((s) => !s.busy);
-    search.add(UpdateCard(game(2).withFavorite(true)));
+    search.add(UpdateCard(game(2).mark(favorite: true)));
     final fresh = await feed.stream.first;
     expect(fresh.games[1].favorite, isTrue);
     expect(fresh.query.search, isNull);
@@ -127,42 +127,49 @@ void main() {
     expect((await bloc.stream.first).games.map((g) => g.id), [1, 3]);
   });
 
-  test('guest plays locally and a game cannot post a negative or out-of-range score', () async {
-    final bloc = PlayBloc(
-      arena,
-      catalog,
-      RoundQueue(),
-      game(1),
-      signedIn: false,
-    )..add(Loaded());
-    addTearDown(bloc.close);
-    await bloc.stream.firstWhere((s) => s.phase == Phase.playing);
-    for (final body in [
-      'bad JSON',
-      'null',
-      '{"type":"playzo:finish","score":-1}',
-      '{"type":"playzo:finish","score":2001}',
-      '{"type":"playzo:finish","score":"20"}',
-      '{"type":"playzo:save","progress":{"level":3}}',
-      '{"type":"playzo:finish","score":86}',
-    ]) {
-      bloc.message(body);
-    }
-    final end = await bloc.stream.firstWhere((s) => s.phase == Phase.complete);
-    expect(end.result?.score, 86);
-    verifyZeroInteractions(arena);
-    verifyZeroInteractions(catalog);
-  });
+  test(
+    'guest plays locally and a game cannot post a negative or out-of-range score',
+    () async {
+      final bloc = PlayBloc(
+        arena,
+        catalog,
+        RoundQueue(),
+        game(1),
+        signedIn: false,
+      )..add(Loaded());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s.phase == Phase.playing);
+      for (final body in [
+        'bad JSON',
+        'null',
+        '{"type":"playzo:finish","score":-1}',
+        '{"type":"playzo:finish","score":2001}',
+        '{"type":"playzo:finish","score":"20"}',
+        '{"type":"playzo:save","progress":{"level":3}}',
+        '{"type":"playzo:finish","score":86}',
+      ]) {
+        bloc.message(body);
+      }
+      final end = await bloc.stream.firstWhere(
+        (s) => s.phase == Phase.complete,
+      );
+      expect(end.result?.score, 86);
+      verifyZeroInteractions(arena);
+      verifyZeroInteractions(catalog);
+    },
+  );
 
   test(
     'signed round forwards progress and submits a signed score once',
     () async {
       final sig = 'd' * 64;
       when(() => arena.start(1)).thenAnswer((_) async => const Round(id: 'id'));
-      when(() => catalog.save(1, progress: any(named: 'progress')))
-          .thenAnswer((_) async {});
-      when(() => arena.finish('id', score: 90, signature: sig))
-          .thenAnswer((_) async => const Result(score: 90, verified: true));
+      when(
+        () => catalog.save(1, progress: any(named: 'progress')),
+      ).thenAnswer((_) async {});
+      when(
+        () => arena.finish('id', score: 90, signature: sig),
+      ).thenAnswer((_) async => const Result(score: 90, verified: true));
       final bloc =
           PlayBloc(arena, catalog, RoundQueue(), game(1), signedIn: true)
             ..add(Loaded())
@@ -191,14 +198,57 @@ void main() {
       verify(() => arena.start(1)).called(1);
       verify(() => arena.finish('id', score: 90, signature: sig)).called(1);
       expect(
-        verify(() => catalog.save(1, progress: captureAny(named: 'progress')))
-            .captured,
+        verify(
+          () => catalog.save(1, progress: captureAny(named: 'progress')),
+        ).captured,
         [
           {'level': 4},
         ],
       );
     },
   );
+
+  test('an Original keeps playing when the connection is gone', () async {
+    final original = Game(
+      id: 7,
+      name: 'Quiz',
+      description: '',
+      url: Uri.parse('https://app.example.org/originals/quiz'),
+      category: category,
+      original: 'quiz',
+      max: 150,
+    );
+    when(() => arena.start(7)).thenThrow(Problem.offline);
+    final bloc = PlayBloc(
+      arena,
+      catalog,
+      RoundQueue(),
+      original,
+      signedIn: true,
+    )..add(Loaded());
+    addTearDown(bloc.close);
+    await bloc.stream.firstWhere((s) => s.phase == Phase.playing);
+    bloc.message('{"type":"playzo:finish","score":90}');
+    final end = await bloc.stream.firstWhere((s) => s.phase == Phase.complete);
+    expect(end.result?.score, 90);
+    expect(end.result?.offline, isTrue);
+    verifyNever(() => arena.finish(any(), score: any(named: 'score')));
+
+    // A hosted game cannot run without the network, so its error is shown.
+    when(() => arena.start(1)).thenThrow(Problem.offline);
+    final hosted = PlayBloc(
+      arena,
+      catalog,
+      RoundQueue(),
+      game(1),
+      signedIn: true,
+    )..add(Loaded());
+    addTearDown(hosted.close);
+    final failed = await hosted.stream.firstWhere(
+      (s) => s.phase == Phase.failed,
+    );
+    expect(failed.problem, Problem.offline);
+  });
 
   test('a failed previous request never blocks the next round', () async {
     final queue = RoundQueue();

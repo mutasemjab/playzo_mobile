@@ -39,11 +39,12 @@ const workshop = (() => {
       }
       if (!moves) done(false);
     });
+    api.robot(()=>locked?null:cards.find((tile,i)=>!tile.disabled&&i!==open&&(open===null||deck[i]===deck[open])));
     cards.forEach(tile=>{tile.textContent='?';});
     label();
   }
 
-  function maze({title,int,grid,round,done,say,hint}) {
+  function maze({title,int,grid,round,done,say,hint,robot}) {
     title('المس مربّعًا مجاورًا للوصول للماسة','Step next door to reach the gem');
     const n=round<=4 ? 4:5;
     const end=n*n-1;
@@ -53,6 +54,8 @@ const workshop = (() => {
       at += (at%n===n-1 || (row(at,n)<n-1 && int(2))) ? n : 1;
       route.add(at);
     }
+    const trail=[...route];
+    robot(()=>cells[trail[trail.indexOf(active)+1]]);
     const cells=grid(n,(cell,i)=>{
       if (!neighbors(active,i,n) || cell.disabled) return;
       cells[active].textContent='';
@@ -74,7 +77,7 @@ const workshop = (() => {
     paint();
   }
 
-  function glow({grid,round,randomize,title,hint,say,done}) {
+  function glow({grid,round,randomize,title,hint,say,done,robot}) {
     title('أطفئ الأنوار كلها','Turn all the lights off');
     const cells=grid(3,(_,i)=>{
       flip(i);
@@ -89,11 +92,13 @@ const workshop = (() => {
     });
     const cleared=()=>cells.every(cell=>!cell.classList.contains('lit'));
     const label=()=>hint(say('كل ضغطة تقلب جيرانها · بقي ','Taps flip neighbors · remaining ')+moves);
-    randomize(range(9)).slice(0,flips).forEach(flip);
+    const pressed=randomize(range(9)).slice(0,flips);
+    pressed.forEach(flip);
+    robot(()=>cells[pressed.pop()]);
     label();
   }
 
-  function wire({grid,title,int,round,done,hint,say}) {
+  function wire({grid,title,int,round,done,hint,say,robot}) {
     title('أدر الأسلاك لتوصيل البرق','Rotate the wires to connect');
     // Entry on the left, exit on the right. The scrambled board always has a solution.
     const ways=[[0,1,4,3,6,7,8],[0,3,4,1,2,5,8],[0,1,2,5,4,3,6,7,8],[0,3,6,7,4,1,2,5,8]];
@@ -109,6 +114,8 @@ const workshop = (() => {
       const angle=type===straight?entry%2:((entry+1)%4===exit?entry:exit);
       return {angle,type};
     });
+    const solved=parts.map(part=>part?.angle);
+    robot(()=>cells[path.find(i=>parts[i].angle!==solved[i])]);
     let moves=round<6?15:19;
     const cells=grid(3,(_,i)=>{
       if(!parts[i])return;
@@ -146,7 +153,9 @@ const workshop = (() => {
   function basket(api){
     const {randomize,round,puzzle,title,done}=api;
     const values=randomize(range(14+round).map(i=>i+1)).slice(0,6);
-    const goal=values.slice(0,round>4?3:2).reduce((a,b)=>a+b,0);
+    const chosen=values.slice(0,round>4?3:2);
+    const goal=chosen.reduce((a,b)=>a+b,0);
+    api.robot(()=>coins.find(tile=>!tile.disabled&&chosen.includes(Number(tile.textContent))));
     title('اجمع المبلغ بالضبط','Make the exact total');
     let total=0;
     const paint=()=>{puzzle.textContent=total+' / '+goal;};
@@ -178,9 +187,10 @@ const workshop = (() => {
       if(!order.length)done(true);
     });
     cells.forEach((tile,i)=>{tile.textContent=numbers[i];});
+    api.robot(()=>cells[numbers.indexOf(order[0])]);
   }
 
-  function mirror({grid,title,int,round,done}){
+  function mirror({grid,title,int,round,done,robot}){
     title('حدّد صورة النقطة في المرآة','Tap the reflected dot');
     const n=round<5?4:6;
     const vertical=int(2)===1;
@@ -191,13 +201,14 @@ const workshop = (() => {
       if(i!==target)tile.classList.add('wrong');
       done(i===target);
     });
+    robot(()=>cells[target]);
     cells[pos].classList.add('lit');
     cells.forEach((tile,i)=>{
       if ((vertical?i%n:row(i,n))===n/2-1)tile.classList.add(vertical?'right-line':'bottom-line');
     });
   }
 
-  function trail({title,grid,randomize,int,round,done,wait}){
+  function trail({title,grid,randomize,int,round,done,wait,robot}){
     title('احفظ المسار من ١','Remember the path from 1');
     const path=[int(16)];
     while(path.length<3+Math.floor(round/3)){
@@ -206,6 +217,7 @@ const workshop = (() => {
       path.push(next);
     }
     let index=0,ready=false;
+    robot(()=>ready?cells[path[index]]:null);
     const cells=grid(4,(tile,i)=>{
       if(!ready || tile.disabled)return;
       if(i!==path[index]){
@@ -223,20 +235,23 @@ const workshop = (() => {
     });
   }
 
-  function slide({title,grid,round,randomize,done,say,hint}){
+  function slide({title,grid,round,randomize,done,say,hint,robot}){
     title('رتب من اليسار واترك الفراغ أخيرًا','Sort left to right, leave the gap last');
     const size=round<3?2:3, last=size*size-1;
     const pieces=range(last+1);
     let empty=last,previous=-1,moves=12+round;
+    const undo=[];
+    robot(()=>cells[undo.pop()]);
     const swap=i=>{
       pieces[empty]=pieces[i];pieces[i]=last;
       previous=empty;empty=i;
     };
     const solved=()=>pieces.every((v,i)=>v===i);
     for(let i=0;i<2+Math.floor(round/2);i++){
+      undo.push(empty);
       swap(randomize(range(last+1)).find(j=>j!==previous&&neighbors(empty,j,size)));
     }
-    if(solved())swap(last-1);
+    if(solved()){undo.splice(0,undo.length,last);swap(last-1);}
     const cells=grid(size,(_,i)=>{
       if(!neighbors(empty,i,size))return;
       swap(i);moves--;paint();
@@ -280,12 +295,13 @@ const workshop = (() => {
       if(guesses>=count*3)return done(false,secret.join(' '));
       label();
     });
+    api.robot(()=>buttons[symbols.indexOf(secret[slots.indexOf(null)])]);
     function label(){hint(say('اختر الرمز التالي · محاولات ','Guess the next symbol · tries ')+(count*3-guesses));}
     buttons.forEach((tile,i)=>{tile.textContent=symbols[i];});
     label();paint();
   }
 
-  function slices({title,int,button,done,board}){
+  function slices({title,int,button,done,board,robot}){
     title('أي حصة أكبر؟','Which fraction is larger?');
     const create=()=>{const d=3+int(8);return {d,n:1+int(d-1)};};
     const a=create();
@@ -293,6 +309,7 @@ const workshop = (() => {
     while(a.n*b.d===b.n*a.d)b=create();
     const correct=a.n*b.d>b.n*a.d?0:1;
     board.dir='ltr';
+    robot(()=>board.children[correct]);
     [a,b].forEach(({n,d},i)=>{
       const tile=button(n+' / '+d,node=>{
         board.children[correct].classList.add('correct');
@@ -320,7 +337,8 @@ const workshop = (() => {
     const icons=['🔵','🟢','🟧','🔷','🔺','⭐'];
     const symbol=icons[int(icons.length)],other=icons.filter(i=>i!==symbol);
     const n=2+int(round+3);
-    title('كم عدد '+symbol+' ؟','How many '+symbol+' can you see?');
+    const question=say('كم عدد # ؟','How many # can you see?').replace('#',symbol);
+    title(question,question);
     const deck=randomize([...Array(n).fill(symbol),...range(15+round-n).map(()=>other[int(other.length)])]);
     puzzle.className='crowd';
     for(const icon of deck){
@@ -354,23 +372,25 @@ const workshop = (() => {
   ];
   let wordDeck=[];
   function words(api){
-    const {en,title,randomize,round,done,puzzle,say,hint}=api;
+    const {lang,rtl,title,randomize,round,done,puzzle,say,hint,robot}=api;
     if(round===1)wordDeck=randomize(dictionary);
     const [ar,eng,clue,englishClue]=wordDeck.pop();
-    const word=en?eng.toUpperCase():ar;
+    const word=say(ar,eng).toLocaleUpperCase(lang);
+    // Hindi and Bengali letters can span several code points.
+    const spelling=globalThis.Intl?.Segmenter?Array.from(new Intl.Segmenter(lang).segment(word),part=>part.segment):[...word];
     title(clue,englishClue);
-    const letters=randomize([...word]);
+    const letters=randomize(spelling);
     if(letters.join('')===word)letters.push(letters.shift());
-    let result='',hearts=3;
-    puzzle.dir=en?'ltr':'rtl';
+    let result='',found=0,hearts=3;
+    puzzle.dir=rtl?'rtl':'ltr';
     const label=()=>{
-      puzzle.textContent=result+' ·'.repeat(word.length-result.length);
+      puzzle.textContent=result+' ·'.repeat(letters.length-found);
       hint(say('رتّب الحروف ','Build the word ')+'♥'.repeat(hearts));
     };
-    const cells=tiles(api,word.length,Math.min(word.length,4),(tile,i)=>{
+    const cells=tiles(api,letters.length,Math.min(letters.length,4),(tile,i)=>{
       if(tile.disabled)return;
-      if(word[result.length]===letters[i]){
-        result+=letters[i];
+      if(spelling[found]===letters[i]){
+        result+=letters[i];found++;
         tile.disabled=true;tile.classList.add('correct');
         if(result===word)return done(true,word);
       } else {
@@ -381,6 +401,7 @@ const workshop = (() => {
       label();
     });
     cells.forEach((tile,i)=>{tile.textContent=letters[i];});
+    robot(()=>cells.find((tile,i)=>!tile.disabled&&letters[i]===spelling[found]));
     label();
   }
 

@@ -29,10 +29,7 @@ class _NoticeHostState extends State<NoticeHost> {
   void _bind() {
     final auth = context.read<AccountBloc>().state;
     if (!auth.busy) {
-      center?.bind(
-        auth.value?.id,
-        context.read<SettingsCubit>().state.arabic ? 'ar' : 'en',
-      );
+      center?.bind(auth.value?.id, context.read<SettingsCubit>().state.lang);
     }
   }
 
@@ -78,7 +75,7 @@ class _NoticeHostState extends State<NoticeHost> {
         listener: (_, state) => _bind(),
       ),
       BlocListener<SettingsCubit, Settings>(
-        listenWhen: (a, b) => a.arabic != b.arabic,
+        listenWhen: (a, b) => a.lang != b.lang,
         listener: (_, state) => _bind(),
       ),
     ],

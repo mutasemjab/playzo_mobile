@@ -2,6 +2,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../ui/kit.dart';
 import '../../core/environment.dart';
+import '../../data/packaged_catalog.dart';
 import '../account/auth.dart';
 import '../arena/arena.dart';
 import '../play/player.dart';
@@ -63,10 +64,10 @@ class _FavoriteButtonState extends State<FavoriteButton> {
     if (widget.game.localPreview) return const SizedBox.shrink();
     final saved = widget.game.favorite;
     return RoundButton(
-      saved ? F.heart : I.heart,
+      saved ? F.bookmarkSimple : I.bookmarkSimple,
       saved ? context.l.removeFavorite : context.l.addFavorite,
       toggle,
-      color: saved ? Palette.pink : null,
+      color: saved ? Palette.gold : null,
       glass: widget.glass,
       size: widget.size,
     );
@@ -171,6 +172,17 @@ class _DetailsPageState extends State<DetailsPage> {
               game.subtitle(context),
               style: TextStyle(color: context.muted, height: 1.65),
             ),
+            if (Originals.labels.containsKey(game.original)) ...[
+              const SizedBox(height: 12),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Pill(
+                  l.offlineReady,
+                  icon: F.lightning,
+                  accent: context.accent,
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             ActionButton(l.playNow, () async {
               await launchGame(context, game, queue: [game, ...data.similar]);
@@ -202,7 +214,7 @@ class _DetailsPageState extends State<DetailsPage> {
                   game.signed ? l.verified : l.unverified,
                   style: TextStyle(color: context.muted, fontSize: 12),
                 ),
-                trailing: Icon(context.ar ? P.caretLeft : P.caretRight),
+                trailing: Icon(context.rtl ? P.caretLeft : P.caretRight),
                 onTap: () => rankingPage(context, game),
               ),
             if (!game.localPreview)
@@ -278,7 +290,7 @@ class GameRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  game.category.label(context.ar),
+                  game.category.label(context.lang),
                   style: TextStyle(fontSize: 12, color: context.muted),
                 ),
               ],

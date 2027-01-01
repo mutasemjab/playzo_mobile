@@ -197,7 +197,7 @@ class StringsEn extends Strings {
   String get emptySearch => 'Try another name or category.';
 
   @override
-  String get emptyFavorites => 'Tap the heart on a game to find it here.';
+  String get emptyFavorites => 'Tap the bookmark on a game to find it here.';
 
   @override
   String get emptyArena => 'More challenges are on the way.';
@@ -626,4 +626,120 @@ class StringsEn extends Strings {
   @override
   String get pushError =>
       'Could not update notifications. Check your connection and try again.';
+
+  @override
+  String get like => 'Like';
+
+  @override
+  String get unlike => 'Unlike';
+
+  @override
+  String get options => 'Options';
+
+  @override
+  String get restart => 'Restart';
+
+  @override
+  String get live => 'Live';
+
+  @override
+  String get liveEmpty => 'No one is playing live right now';
+
+  @override
+  String get allowWatch => 'Allow requests to watch me';
+
+  @override
+  String get allowWatchHint =>
+      'Nobody watches without your approval. One viewer at a time.';
+
+  @override
+  String get demoTitle => 'Auto-play demos';
+
+  @override
+  String get demoHint => 'A robot plays by itself. This is not a real person.';
+
+  @override
+  String get robot => 'Robot';
+
+  @override
+  String wantsWatch(String name) {
+    return '$name wants to watch you play';
+  }
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get decline => 'Decline';
+
+  @override
+  String watchedBy(String name) {
+    return '$name is watching';
+  }
+
+  @override
+  String waitingFor(String name) {
+    return 'Waiting for $name to accept…';
+  }
+
+  @override
+  String get watchDeclined => 'The request was declined or expired';
+
+  @override
+  String get watchBusy => 'Someone is already watching this player';
+
+  @override
+  String get watchEnded => 'The session ended';
+
+  @override
+  String get hostIdle => 'Waiting for the next game…';
+
+  @override
+  String get removeViewer => 'Remove viewer';
+
+  @override
+  String get writeMessage => 'Write a message';
+
+  @override
+  String get micOn => 'Turn microphone on';
+
+  @override
+  String get micOff => 'Mute microphone';
+
+  @override
+  String get micDenied => 'Allow the microphone in your device settings.';
+
+  @override
+  String get report => 'Block and report';
+
+  @override
+  String get reported => 'Player blocked and reported';
+
+  @override
+  String get leave => 'Leave';
+
+  @override
+  String get openChat => 'Open chat';
+
+  @override
+  String get offlineReady => 'Ready offline';
+
+  @override
+  String get offlineRound =>
+      'You’re offline. This score was not saved to your account.';
+
+  @override
+  String get playOffline => 'Play offline';
+
+  @override
+  String get livePrivacy =>
+      'When you accept a viewer, they see your game and you can chat by text or voice. We do not record the game, voice or messages. Your microphone stays off until you turn it on.';
+
+  @override
+  String get connectionFailed =>
+      'Could not connect to the player. Please try again.';
+
+  @override
+  String get liveListed =>
+      'While this is on, your name and current game appear in the Live list.';
 }

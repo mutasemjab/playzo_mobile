@@ -62,7 +62,7 @@
   "browse": "Browse games",
   "empty": "No games here yet",
   "emptySearch": "Try another name or category.",
-  "emptyFavorites": "Tap the heart on a game to find it here.",
+  "emptyFavorites": "Tap the bookmark on a game to find it here.",
   "emptyArena": "More challenges are on the way.",
   "dailyPlayers": "Players today",
   "level": "Level",
@@ -198,5 +198,61 @@
   "pushChallenges": "Challenge reminders",
   "pushDenied": "Allow Playzo notifications in device settings, then try again.",
   "pushUnavailable": "Push isn’t configured for this build. You can still read your inbox.",
-  "pushError": "Could not update notifications. Check your connection and try again."
+  "pushError": "Could not update notifications. Check your connection and try again.",
+  "like": "Like",
+  "unlike": "Unlike",
+  "options": "Options",
+  "restart": "Restart",
+  "live": "Live",
+  "liveEmpty": "No one is playing live right now",
+  "allowWatch": "Allow requests to watch me",
+  "allowWatchHint": "Nobody watches without your approval. One viewer at a time.",
+  "demoTitle": "Auto-play demos",
+  "demoHint": "A robot plays by itself. This is not a real person.",
+  "robot": "Robot",
+  "wantsWatch": "{name} wants to watch you play",
+  "accept": "Accept",
+  "decline": "Decline",
+  "watchedBy": "{name} is watching",
+  "waitingFor": "Waiting for {name} to accept…",
+  "watchDeclined": "The request was declined or expired",
+  "watchBusy": "Someone is already watching this player",
+  "watchEnded": "The session ended",
+  "hostIdle": "Waiting for the next game…",
+  "removeViewer": "Remove viewer",
+  "writeMessage": "Write a message",
+  "micOn": "Turn microphone on",
+  "micOff": "Mute microphone",
+  "micDenied": "Allow the microphone in your device settings.",
+  "report": "Block and report",
+  "reported": "Player blocked and reported",
+  "leave": "Leave",
+  "openChat": "Open chat",
+  "offlineReady": "Ready offline",
+  "offlineRound": "You’re offline. This score was not saved to your account.",
+  "playOffline": "Play offline",
+  "livePrivacy": "When you accept a viewer, they see your game and you can chat by text or voice. We do not record the game, voice or messages. Your microphone stays off until you turn it on.",
+  "connectionFailed": "Could not connect to the player. Please try again.",
+  "@wantsWatch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@watchedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@waitingFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "liveListed": "While this is on, your name and current game appear in the Live list."
 }

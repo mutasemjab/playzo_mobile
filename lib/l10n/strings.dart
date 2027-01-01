@@ -6,7 +6,17 @@ import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'strings_ar.dart';
+import 'strings_bn.dart';
+import 'strings_de.dart';
 import 'strings_en.dart';
+import 'strings_es.dart';
+import 'strings_fr.dart';
+import 'strings_hi.dart';
+import 'strings_id.dart';
+import 'strings_pt.dart';
+import 'strings_ru.dart';
+import 'strings_ur.dart';
+import 'strings_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -91,7 +101,17 @@ abstract class Strings {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
+    Locale('bn'),
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('hi'),
+    Locale('id'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('ur'),
+    Locale('zh'),
   ];
 
   /// No description provided for @play.
@@ -469,7 +489,7 @@ abstract class Strings {
   /// No description provided for @emptyFavorites.
   ///
   /// In en, this message translates to:
-  /// **'Tap the heart on a game to find it here.'**
+  /// **'Tap the bookmark on a game to find it here.'**
   String get emptyFavorites;
 
   /// No description provided for @emptyArena.
@@ -1287,6 +1307,216 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Could not update notifications. Check your connection and try again.'**
   String get pushError;
+
+  /// No description provided for @like.
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get like;
+
+  /// No description provided for @unlike.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlike'**
+  String get unlike;
+
+  /// No description provided for @options.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get options;
+
+  /// No description provided for @restart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get restart;
+
+  /// No description provided for @live.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get live;
+
+  /// No description provided for @liveEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No one is playing live right now'**
+  String get liveEmpty;
+
+  /// No description provided for @allowWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow requests to watch me'**
+  String get allowWatch;
+
+  /// No description provided for @allowWatchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody watches without your approval. One viewer at a time.'**
+  String get allowWatchHint;
+
+  /// No description provided for @demoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-play demos'**
+  String get demoTitle;
+
+  /// No description provided for @demoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A robot plays by itself. This is not a real person.'**
+  String get demoHint;
+
+  /// No description provided for @robot.
+  ///
+  /// In en, this message translates to:
+  /// **'Robot'**
+  String get robot;
+
+  /// No description provided for @wantsWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to watch you play'**
+  String wantsWatch(String name);
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @decline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get decline;
+
+  /// No description provided for @watchedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is watching'**
+  String watchedBy(String name);
+
+  /// No description provided for @waitingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name} to accept…'**
+  String waitingFor(String name);
+
+  /// No description provided for @watchDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was declined or expired'**
+  String get watchDeclined;
+
+  /// No description provided for @watchBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone is already watching this player'**
+  String get watchBusy;
+
+  /// No description provided for @watchEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'The session ended'**
+  String get watchEnded;
+
+  /// No description provided for @hostIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the next game…'**
+  String get hostIdle;
+
+  /// No description provided for @removeViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove viewer'**
+  String get removeViewer;
+
+  /// No description provided for @writeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message'**
+  String get writeMessage;
+
+  /// No description provided for @micOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn microphone on'**
+  String get micOn;
+
+  /// No description provided for @micOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute microphone'**
+  String get micOff;
+
+  /// No description provided for @micDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the microphone in your device settings.'**
+  String get micDenied;
+
+  /// No description provided for @report.
+  ///
+  /// In en, this message translates to:
+  /// **'Block and report'**
+  String get report;
+
+  /// No description provided for @reported.
+  ///
+  /// In en, this message translates to:
+  /// **'Player blocked and reported'**
+  String get reported;
+
+  /// No description provided for @leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leave;
+
+  /// No description provided for @openChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Open chat'**
+  String get openChat;
+
+  /// No description provided for @offlineReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready offline'**
+  String get offlineReady;
+
+  /// No description provided for @offlineRound.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re offline. This score was not saved to your account.'**
+  String get offlineRound;
+
+  /// No description provided for @playOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Play offline'**
+  String get playOffline;
+
+  /// No description provided for @livePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'When you accept a viewer, they see your game and you can chat by text or voice. We do not record the game, voice or messages. Your microphone stays off until you turn it on.'**
+  String get livePrivacy;
+
+  /// No description provided for @connectionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect to the player. Please try again.'**
+  String get connectionFailed;
+
+  /// No description provided for @liveListed.
+  ///
+  /// In en, this message translates to:
+  /// **'While this is on, your name and current game appear in the Live list.'**
+  String get liveListed;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {
@@ -1298,8 +1528,20 @@ class _StringsDelegate extends LocalizationsDelegate<Strings> {
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['ar', 'en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'ar',
+    'bn',
+    'de',
+    'en',
+    'es',
+    'fr',
+    'hi',
+    'id',
+    'pt',
+    'ru',
+    'ur',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_StringsDelegate old) => false;
@@ -1310,8 +1552,28 @@ Strings lookupStrings(Locale locale) {
   switch (locale.languageCode) {
     case 'ar':
       return StringsAr();
+    case 'bn':
+      return StringsBn();
+    case 'de':
+      return StringsDe();
     case 'en':
       return StringsEn();
+    case 'es':
+      return StringsEs();
+    case 'fr':
+      return StringsFr();
+    case 'hi':
+      return StringsHi();
+    case 'id':
+      return StringsId();
+    case 'pt':
+      return StringsPt();
+    case 'ru':
+      return StringsRu();
+    case 'ur':
+      return StringsUr();
+    case 'zh':
+      return StringsZh();
   }
 
   throw FlutterError(

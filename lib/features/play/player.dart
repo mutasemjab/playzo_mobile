@@ -1,5 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart' as links;
 
@@ -8,381 +12,630 @@ import '../../data/packaged_catalog.dart';
 import '../../ui/kit.dart';
 import '../account/account_bloc.dart';
 import '../account/auth.dart';
+import '../catalog/catalog_bloc.dart';
 import '../catalog/sharing.dart';
-import 'play_bloc.dart';
+import '../live/host_bar.dart';
+import '../live/host_cubit.dart';
+import '../settings/settings_cubit.dart';
+import 'game_bar.dart';
 import 'game_surface.dart';
+import 'play_bloc.dart';
 
+/// Opens [game] directly. Swiping up continues with [queue], then [source],
+/// then the main feed, so a single search result is not a dead end.
 Future<void> launchGame(
   BuildContext context,
   Game game, {
   Challenge? challenge,
   String? code,
   List<Game> queue = const [],
-  List<Game> Function(int remaining)? extendQueue,
-}) async {
-  // Signing in rebuilds feed cards. The overlay remains mounted across that refresh.
-  final host = Navigator.of(context).overlay!.context;
-  final env = context.read<Environment>();
-  var games = queue.any((g) => g.id == game.id) ? queue : [game, ...queue];
-  var index = games.indexWhere((g) => g.id == game.id);
-  var target = challenge;
-  while (true) {
-    if (!host.mounted) return;
-    final active = games[index];
-    final updated = extendQueue?.call(games.length - index);
-    if (updated != null &&
-        updated.length > games.length &&
-        updated[index].id == active.id) {
-      games = updated;
-    }
-    if (!env.permits(active.url)) {
-      host.notify(host.l.unsupported);
-      return;
-    }
-    final next = games.length > 1 ? games[(index + 1) % games.length] : null;
-    if (next != null) Cover.warm(host, next);
-    String? markup;
-    if (active.original case final String slug
-        when Originals.labels.containsKey(slug)) {
-      try {
-        markup = await Originals.document(slug, arabic: host.ar);
-      } catch (_) {
-        if (host.mounted) host.notify(host.l.unsupported);
-        return;
-      }
-    }
-    if (!host.mounted) return;
-    final action = await host.pushPage<int>(
-      BlocProvider(
-        create: (context) => PlayBloc(
-          context.read<Arena>(),
-          context.read<Catalog>(),
-          context.read<RoundQueue>(),
-          active,
-          signedIn:
-              !active.localPreview &&
-              context.read<AccountBloc>().state.value != null,
-          challenge: target,
-          code: target == null ? null : code,
-        ),
-        child: PlayerPage(active, next, markup: markup),
+  CatalogBloc? source,
+}) => Navigator.of(context).push<void>(
+  PageRouteBuilder(
+    transitionDuration: const Duration(milliseconds: 300),
+    pageBuilder: (_, _, _) => BlocProvider.value(
+      value: source ?? context.read<CatalogBloc>(),
+      child: ReelPage(
+        game,
+        challenge: challenge,
+        code: code,
+        queue: queue,
+        rest: Navigator.of(context).context.read<CatalogBloc>().state.games,
       ),
-    );
-    if (action == null || (action != 0 && next == null)) break;
-    if (action != 0) target = null;
-    index = (index + action) % games.length;
-  }
-}
+    ),
+    transitionsBuilder: (_, animation, _, child) => SlideTransition(
+      position: Tween(
+        begin: const Offset(0, 1),
+        end: Offset.zero,
+      ).chain(CurveTween(curve: Curves.easeOutCubic)).animate(animation),
+      child: child,
+    ),
+  ),
+);
 
-class PlayerPage extends StatefulWidget {
-  const PlayerPage(this.game, this.next, {this.markup, super.key});
-  final String? markup;
+class ReelPage extends StatefulWidget {
+  const ReelPage(
+    this.game, {
+    this.challenge,
+    this.code,
+    this.queue = const [],
+    this.rest = const [],
+    super.key,
+  });
   final Game game;
-  final Game? next;
+  final Challenge? challenge;
+  final String? code;
+  final List<Game> queue, rest;
   @override
-  State<PlayerPage> createState() => _PlayerPageState();
+  State<ReelPage> createState() => _ReelPageState();
 }
 
-class _PlayerPageState extends State<PlayerPage> {
-  bool leaving = false;
-  double drag = 0;
+class _ReelPageState extends State<ReelPage> {
+  late final List<Game> games = [widget.game];
+  Animation<double>? entrance;
+  bool entered = false;
+
+  void _merge(List<Game> more) {
+    final seen = games.map((game) => game.id).toSet();
+    games.addAll(more.where((game) => seen.add(game.id)));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _merge(widget.queue);
+    final source = context.read<CatalogBloc>().state.games;
+    // Keep the order of the list the player came from.
+    final at = source.indexWhere((game) => game.id == widget.game.id);
+    if (at >= 0) _merge(source.sublist(at + 1));
+    _merge(source);
+    _merge(widget.rest);
+  }
+
+  // The round starts once the screen below has closed its own.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (entrance != null) return;
+    entrance = ModalRoute.of(context)!.animation!..addStatusListener(_enter);
+    _enter(entrance!.status);
+  }
+
+  void _enter(AnimationStatus status) {
+    if (entered || status != AnimationStatus.completed) return;
+    setState(() => entered = true);
+  }
+
+  @override
+  void dispose() {
+    entrance?.removeStatusListener(_enter);
+    super.dispose();
+  }
+
+  void _changed(int index) {
+    final source = context.read<CatalogBloc>();
+    if (games.length - index <= 3 &&
+        !source.isClosed &&
+        source.state.more &&
+        !source.state.busy) {
+      source.add(LoadMore());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: const Color(0xff0d0e14),
+    body: SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  IconButton(
+                    tooltip: context.l.dismiss,
+                    onPressed: () => Navigator.pop(context),
+                    color: Colors.white,
+                    icon: const Icon(P.caretDown),
+                  ),
+                  if (widget.challenge case final Challenge challenge)
+                    Expanded(
+                      child: Text(
+                        '${context.challengeName(challenge)} · ${context.l.target} ${challenge.target}',
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Palette.lime),
+                      ),
+                    ),
+                ],
+              ),
+              Expanded(
+                child: BlocListener<CatalogBloc, CatalogState>(
+                  listener: (_, state) => setState(() => _merge(state.games)),
+                  child: ReelView(
+                    games: games,
+                    enabled: entered,
+                    challenge: widget.challenge,
+                    code: widget.code,
+                    changed: _changed,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Vertical pages of games. Only the settled page plays.
+class ReelView extends StatefulWidget {
+  const ReelView({
+    required this.games,
+    this.pages,
+    this.enabled = true,
+    this.endless = true,
+    this.challenge,
+    this.code,
+    this.changed,
+    this.offline,
+    super.key,
+  });
+  final List<Game> games;
+  final PageController? pages;
+  final bool enabled, endless;
+
+  /// Applies to the first page only.
+  final Challenge? challenge;
+  final String? code;
+  final ValueChanged<int>? changed;
+  final VoidCallback? offline;
+  @override
+  State<ReelView> createState() => _ReelViewState();
+}
+
+class _ReelViewState extends State<ReelView> {
+  late final pages = widget.pages ?? PageController(keepPage: false);
   late final AppLifecycleListener lifecycle;
+  int settled = 0;
+  bool hidden = false;
+
   @override
   void initState() {
     super.initState();
     lifecycle = AppLifecycleListener(
-      onHide: () {
-        if (mounted && context.read<PlayBloc>().state.phase == Phase.playing) {
-          exit();
-        }
-      },
+      onHide: () => setState(() => hidden = true),
+      onShow: () => setState(() => hidden = false),
     );
   }
 
   @override
   void dispose() {
     lifecycle.dispose();
+    if (widget.pages == null) pages.dispose();
     super.dispose();
   }
 
-  void exit([int? action]) {
-    if (leaving || !ModalRoute.of(context)!.isCurrent) return;
-    leaving = true;
-    context.read<PlayBloc>().add(Leave());
-    Navigator.pop(context, action);
+  void go(int by) {
+    final target = settled + by;
+    if (!pages.hasClients || target < 0) return;
+    pages.animateToPage(
+      target,
+      duration: const Duration(milliseconds: 330),
+      curve: Curves.easeOutCubic,
+    );
   }
 
-  void receive(String text) {
-    if (!mounted || leaving) return;
-    if ((widget.game.bundled != null || widget.markup != null) &&
-        text.contains('playzo:swipe')) {
-      try {
-        final json = jsonDecode(text);
-        if (json is Map &&
-            json['type'] == 'playzo:swipe' &&
-            widget.next != null) {
-          exit(json['direction'] == -1 ? -1 : 1);
-          return;
-        }
-      } on FormatException {
-        return;
-      }
+  bool settle(ScrollEndNotification note) {
+    final metrics = note.metrics;
+    if (note.depth != 0 || metrics is! PageMetrics) return false;
+    final page = metrics.page?.round() ?? 0;
+    if (page != settled) {
+      setState(() => settled = page);
+      if (!kIsWeb) HapticFeedback.selectionClick();
+      widget.changed?.call(page % widget.games.length);
     }
-    context.read<PlayBloc>().message(text);
+    return false;
   }
 
   @override
   Widget build(BuildContext context) {
-    final game = widget.game;
-    final bloc = context.read<PlayBloc>();
-    final challenge = bloc.challenge;
-    Uri launchUrl(Game item) => item.bundled == null
-        ? item.url
-        : item.url.replace(
-            queryParameters: {
-              ...item.url.queryParameters,
-              'lang': context.ar ? 'ar' : 'en',
-              'embed': '1',
-            },
+    final games = widget.games;
+    // Covered routes and hidden tabs have their tickers disabled.
+    final visible = !hidden && TickerMode.valuesOf(context).enabled;
+    return NotificationListener<ScrollEndNotification>(
+      onNotification: settle,
+      child: PageView.builder(
+        scrollDirection: Axis.vertical,
+        controller: pages,
+        pageSnapping: false, // _ReelPhysics snaps.
+        physics: _ReelPhysics(() => settled),
+        allowImplicitScrolling: true,
+        itemCount: games.length == 1 || !widget.endless ? games.length : null,
+        itemBuilder: (context, index) {
+          final game = games[index % games.length];
+          return ReelCard(
+            key: ValueKey((index, game.id)),
+            game,
+            active: visible && widget.enabled && index == settled,
+            near: visible && (index == settled || index == settled + 1),
+            challenge: index == 0 ? widget.challenge : null,
+            code: index == 0 ? widget.code : null,
+            go: go,
+            offline: widget.offline,
           );
-    final env = context.read<Environment>();
-    final next = widget.next;
-    // Prefetch only first-party documents. External games load on demand.
-    final hint =
-        next != null &&
-            next.original == null &&
-            env.permits(next.url) &&
-            next.url.origin == env.api.origin
-        ? launchUrl(next)
-        : null;
-    return Scaffold(
-      backgroundColor: const Color(0xff0d0e14),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: BlocConsumer<PlayBloc, PlayState>(
-              listener: (context, state) {
-                if (state.result?.profile case final Player user) {
-                  context.read<AccountBloc>().add(Played(user));
-                  HapticFeedback.mediumImpact();
-                }
-                if (state.phase == Phase.playing && state.problem != null) {
-                  context.notify(context.explain(state.problem));
-                }
-              },
-              builder: (context, state) {
-                final playing = state.phase == Phase.playing;
-                final init = playing
-                    ? jsonEncode({
-                        'type': 'playzo:init',
-                        'id': state.round?.id,
-                        'progress': state.round?.progress,
-                        if (challenge != null)
-                          'challenge': {
-                            'id': challenge.id,
-                            'target': challenge.target,
-                            'time_limit': challenge.seconds,
-                            'type': challenge.type,
-                          },
-                      })
-                    : null;
-                return Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      child: Row(
-                        children: [
-                          RoundButton(
-                            P.x,
-                            context.l.dismiss,
-                            exit,
-                            glass: true,
-                            size: 42,
+        },
+      ),
+    );
+  }
+}
+
+/// A busy phone can report a swipe with no speed or the opposite one, and the
+/// stock physics then returns to the same game. The finger's last direction wins.
+class _ReelPhysics extends PageScrollPhysics {
+  const _ReelPhysics(this.settled, {super.parent});
+  final int Function() settled;
+
+  @override
+  _ReelPhysics applyTo(ScrollPhysics? ancestor) =>
+      _ReelPhysics(settled, parent: buildParent(ancestor));
+
+  @override
+  Simulation? createBallisticSimulation(
+    ScrollMetrics position,
+    double velocity,
+  ) {
+    final slow = toleranceFor(position).velocity;
+    final moved = position is PageMetrics ? position.page! - settled() : 0.0;
+    final towards = moved > 0
+        ? ScrollDirection.reverse
+        : ScrollDirection.forward;
+    final swiped =
+        moved.abs() > .12 &&
+        moved.abs() < 1 &&
+        position is ScrollPosition &&
+        position.userScrollDirection == towards;
+    return super.createBallisticSimulation(
+      position,
+      swiped ? moved.sign * math.max(velocity.abs(), slow * 2) : velocity,
+    );
+  }
+}
+
+class ReelCard extends StatefulWidget {
+  const ReelCard(
+    this.game, {
+    required this.active,
+    required this.near,
+    required this.go,
+    this.challenge,
+    this.code,
+    this.offline,
+    super.key,
+  });
+  final Game game;
+  final bool active, near;
+  final Challenge? challenge;
+  final String? code;
+  final ValueChanged<int> go;
+  final VoidCallback? offline;
+  @override
+  State<ReelCard> createState() => _ReelCardState();
+}
+
+class _ReelCardState extends State<ReelCard> {
+  late Game game = widget.game;
+  int run = 0;
+
+  void restart() => setState(() => run++);
+
+  @override
+  void didUpdateWidget(ReelCard old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.game, widget.game)) game = widget.game;
+    // Leaving ends the round, so coming back starts a new one.
+    if (old.active && !widget.active) run++;
+  }
+
+  void changed(Game value) {
+    setState(() => game = value);
+    final list = context.read<CatalogBloc>();
+    if (!list.isClosed) list.add(UpdateCard(value));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final own = _own(context, game);
+    final host = widget.active ? context.watch<HostCubit>().state : null;
+    return ColoredBox(
+      color: const Color(0xff0d0e14),
+      child: Column(
+        children: [
+          Expanded(
+            // Other companies' games load only when the player reaches them.
+            child: widget.active || (widget.near && own)
+                ? _Stage(
+                    game,
+                    key: ValueKey(run),
+                    active: widget.active,
+                    challenge: widget.challenge,
+                    code: widget.code,
+                    replay: restart,
+                    go: widget.go,
+                    offline: widget.offline,
+                  )
+                : Cover(game, alignment: const Alignment(0, -.66)),
+          ),
+          if (game.mentogames) _ProviderCredit(game),
+          // The height never changes, so the game is not resized mid-round.
+          Container(
+            height: 62,
+            padding: const EdgeInsetsDirectional.only(start: 14, end: 4),
+            child: host != null && host.seat != Seat.empty
+                ? HostBar(host)
+                : GameBar(
+                    game,
+                    changed: changed,
+                    restart: restart,
+                    next: !own || kIsWeb ? () => widget.go(1) : null,
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+bool _own(BuildContext context, Game game) =>
+    game.original != null ||
+    game.url.origin == context.read<Environment>().api.origin;
+
+/// One round. A new key is a new round.
+class _Stage extends StatefulWidget {
+  const _Stage(
+    this.game, {
+    required this.active,
+    required this.replay,
+    required this.go,
+    this.challenge,
+    this.code,
+    this.offline,
+    super.key,
+  });
+  final Game game;
+  final bool active;
+  final Challenge? challenge;
+  final String? code;
+  final VoidCallback replay;
+  final ValueChanged<int> go;
+  final VoidCallback? offline;
+  @override
+  State<_Stage> createState() => _StageState();
+}
+
+class _StageState extends State<_Stage> {
+  final feed = StreamController<String>.broadcast();
+  late final PlayBloc bloc;
+  late final HostCubit host = context.read<HostCubit>();
+  bool loaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final game = widget.game;
+    final signedIn =
+        !game.localPreview && context.read<AccountBloc>().state.value != null;
+    bloc = PlayBloc(
+      context.read<Arena>(),
+      context.read<Catalog>(),
+      context.read<RoundQueue>(),
+      game,
+      signedIn: signedIn,
+      challenge: widget.challenge,
+      code: widget.code,
+      host: host,
+      live:
+          signedIn &&
+          game.original != null &&
+          context.read<SettingsCubit>().state.live,
+    );
+    _begin();
+  }
+
+  @override
+  void didUpdateWidget(_Stage old) {
+    super.didUpdateWidget(old);
+    if (!old.active) _begin();
+  }
+
+  void _begin() {
+    if (!widget.active) return;
+    context.read<Catalog>().seen(widget.game.id);
+    bloc.arm();
+    if (loaded) bloc.add(Loaded());
+  }
+
+  void _loaded() {
+    loaded = true;
+    if (widget.active) bloc.add(Loaded());
+  }
+
+  void _watch(bool on) => feed.add('{"type":"playzo:watch","on":$on}');
+
+  @override
+  void dispose() {
+    bloc.close();
+    feed.close();
+    super.dispose();
+  }
+
+  void receive(String text) {
+    if (!mounted) return;
+    // On the web the game's frame receives touches before the page does.
+    if (widget.active &&
+        !widget.game.external &&
+        text.contains('playzo:swipe')) {
+      try {
+        if (jsonDecode(text) case {
+          'type': 'playzo:swipe',
+          'direction': final int direction,
+        }) {
+          widget.go(direction.sign);
+        }
+      } on FormatException {
+        return;
+      }
+      return;
+    }
+    bloc.message(text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final game = widget.game, challenge = widget.challenge;
+    if (!context.read<Environment>().permits(game.url)) {
+      return Zero(context.l.unsupported, icon: P.warningCircle);
+    }
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<PlayBloc, PlayState>(
+          bloc: bloc,
+          listener: (context, state) {
+            if (state.result?.profile case final Player user) {
+              context.read<AccountBloc>().add(Played(user));
+              HapticFeedback.mediumImpact();
+            }
+            if (state.phase == Phase.playing && state.problem != null) {
+              context.notify(context.explain(state.problem));
+            }
+            if (state.phase == Phase.playing &&
+                host.state.seat == Seat.watching) {
+              _watch(true);
+            }
+          },
+        ),
+        BlocListener<HostCubit, HostState>(
+          listenWhen: (a, b) =>
+              (a.seat == Seat.watching) != (b.seat == Seat.watching),
+          listener: (_, state) => _watch(
+            state.seat == Seat.watching && bloc.state.phase == Phase.playing,
+          ),
+        ),
+      ],
+      child: BlocBuilder<PlayBloc, PlayState>(
+        bloc: bloc,
+        builder: (context, state) {
+          final playing = state.phase == Phase.playing;
+          final init = playing
+              ? jsonEncode({
+                  'type': 'playzo:init',
+                  'id': state.round?.id,
+                  'progress': state.round?.progress,
+                  if (challenge != null)
+                    'challenge': {
+                      'id': challenge.id,
+                      'target': challenge.target,
+                      'time_limit': challenge.seconds,
+                      'type': challenge.type,
+                    },
+                })
+              : null;
+          void failed(Problem problem) => bloc.add(GameError(problem));
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              if (const [
+                Phase.loading,
+                Phase.starting,
+                Phase.playing,
+              ].contains(state.phase))
+                if (Originals.labels.containsKey(game.original))
+                  OriginalSurface(
+                    game.original!,
+                    loaded: _loaded,
+                    message: receive,
+                    failed: failed,
+                    init: init,
+                    feed: feed.stream,
+                  )
+                else
+                  GameSurface(
+                    url: game.bundled == null
+                        ? game.url
+                        : game.url.replace(
+                            queryParameters: {
+                              ...game.url.queryParameters,
+                              'lang': context.ar ? 'ar' : 'en',
+                              'embed': '1',
+                            },
                           ),
-                          const SizedBox(width: 12),
+                    external: !_own(context, game),
+                    loaded: _loaded,
+                    message: receive,
+                    failed: failed,
+                    init: init,
+                  ),
+              IgnorePointer(
+                ignoring: playing,
+                child: AnimatedOpacity(
+                  opacity: playing ? 0 : 1,
+                  duration: const Duration(milliseconds: 180),
+                  child: switch (state.phase) {
+                    Phase.complete => ColoredBox(
+                      color: context.colors.surface,
+                      child: _Score(
+                        game,
+                        state.result!,
+                        widget.replay,
+                        () => widget.go(1),
+                      ),
+                    ),
+                    Phase.failed => ColoredBox(
+                      color: context.colors.surface,
+                      child: Column(
+                        children: [
                           Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  game.label(context),
-                                  style: const TextStyle(
-                                    fontFamily: 'Outfit',
-                                    fontSize: 19,
-                                    fontWeight: FontWeight.w800,
-                                    color: Colors.white,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                if (game.localPreview)
-                                  Text(
-                                    context.l.previewRound,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      color: Colors.white70,
-                                    ),
-                                  ),
-                                if (challenge != null)
-                                  Text(
-                                    '${context.challengeName(challenge)} · ${context.l.target} ${challenge.target}',
-                                    style: const TextStyle(
-                                      color: Palette.lime,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                              ],
+                            child: Zero(
+                              context.explain(state.problem),
+                              icon: P.warningCircle,
+                              retry: widget.replay,
                             ),
                           ),
-                          RoundButton(
-                            P.arrowClockwise,
-                            context.l.playAgain,
-                            () => exit(0),
-                            glass: true,
-                            size: 42,
-                          ),
+                          if (state.problem == Problem.offline &&
+                              widget.offline != null)
+                            Padding(
+                              padding: const EdgeInsets.all(20),
+                              child: ActionButton(
+                                context.l.playOffline,
+                                widget.offline,
+                                icon: F.lightning,
+                              ),
+                            ),
                         ],
                       ),
                     ),
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(22),
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            if ([
-                              Phase.loading,
-                              Phase.starting,
-                              Phase.playing,
-                            ].contains(state.phase))
-                              GameSurface(
-                                url: launchUrl(game),
-                                markup: widget.markup,
-                                prefetch: hint,
-                                loaded: () => bloc.add(Loaded()),
-                                message: receive,
-                                init: init,
-                              ),
-                            if (!playing)
-                              ColoredBox(
-                                color: context.colors.surface,
-                                child: switch (state.phase) {
-                                  Phase.complete => _Score(
-                                    game,
-                                    state.result!,
-                                    () => exit(0),
-                                    () => exit(widget.next == null ? 0 : 1),
-                                  ),
-                                  Phase.failed => Zero(
-                                    context.explain(state.problem),
-                                    icon: P.warningCircle,
-                                    retry: () => exit(0),
-                                  ),
-                                  _ => Stack(
-                                    fit: StackFit.expand,
-                                    children: [
-                                      Cover(game),
-                                      const ColoredBox(
-                                        color: Color(0x99000000),
-                                      ),
-                                      Center(
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const CircularProgressIndicator(
-                                              color: Palette.lime,
-                                            ),
-                                            const SizedBox(height: 16),
-                                            Text(
-                                              state.phase == Phase.submitting
-                                                  ? context.l.saving
-                                                  : context.l.loading,
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                },
-                              ),
-                          ],
-                        ),
-                      ),
+                    _ => Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Cover(game, alignment: const Alignment(0, -.66)),
+                        if (widget.active)
+                          const Align(
+                            alignment: Alignment.bottomCenter,
+                            child: LinearProgressIndicator(
+                              minHeight: 2,
+                              color: Palette.lime,
+                              backgroundColor: Colors.transparent,
+                            ),
+                          ),
+                      ],
                     ),
-                    if (game.external) _ProviderCredit(game),
-                    if (widget.next case final Game next)
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onVerticalDragStart: (_) => drag = 0,
-                        onVerticalDragUpdate: (d) => drag += d.delta.dy,
-                        onVerticalDragEnd: (d) {
-                          final velocity = d.primaryVelocity ?? 0;
-                          if (drag.abs() >= 32 || velocity.abs() >= 120) {
-                            exit(
-                              (drag.abs() >= 32 ? drag : velocity) < 0 ? 1 : -1,
-                            );
-                          }
-                        },
-                        onTap: () => exit(1),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 11,
-                            horizontal: 17,
-                          ),
-                          child: Row(
-                            children: [
-                              SizedBox.square(
-                                dimension: 44,
-                                child: Cover(
-                                  next,
-                                  radius: 12,
-                                  alignment: Alignment.topCenter,
-                                ),
-                              ),
-                              const SizedBox(width: 11),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      context.l.nextGame,
-                                      style: const TextStyle(
-                                        color: Colors.white60,
-                                        fontSize: 11,
-                                      ),
-                                    ),
-                                    Text(
-                                      next.label(context),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontFamily: 'Outfit',
-                                        fontWeight: FontWeight.w700,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const Icon(P.caretDoubleUp, color: Palette.lime),
-                            ],
-                          ),
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
+                  },
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -504,6 +757,8 @@ class _Score extends StatelessWidget {
                       icon: P.shareFat,
                     ),
                   ),
+              ] else if (result.offline) ...[
+                Text(l.offlineRound, textAlign: TextAlign.center),
               ] else if (game.localPreview) ...[
                 Text(l.previewRound, textAlign: TextAlign.center),
               ] else ...[
@@ -520,6 +775,13 @@ class _Score extends StatelessWidget {
                 onPressed: replay,
                 icon: const Icon(P.arrowClockwise),
                 label: Text(l.playAgain),
+              ),
+              const SizedBox(height: 14),
+              const Icon(P.caretDoubleUp, size: 18, color: Palette.lime),
+              Text(
+                l.swipe,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: context.muted, fontSize: 12),
               ),
             ],
           ),

@@ -7,6 +7,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import '../../domain/models.dart';
 import '../../domain/repositories.dart';
 import '../../core/async_state.dart';
+import '../live/host_cubit.dart';
 
 enum Phase { loading, starting, playing, submitting, complete, failed, closed }
 
@@ -60,12 +61,17 @@ class PlayBloc extends Bloc<PlayEvent, PlayState> {
     required this.signedIn,
     this.challenge,
     this.code,
+    this.host,
+    this.live = false,
   }) : super(const PlayState(Phase.loading)) {
     on<PlayEvent>(_handle, transformer: sequential());
-    _timer = Timer(const Duration(seconds: 18), () {
-      if (state.phase == Phase.loading) add(GameError(Problem.timeout));
-    });
   }
+
+  /// A preloaded game waits here until it is on screen.
+  void arm() =>
+      _timer ??= Timer(Duration(seconds: game.original == null ? 45 : 18), () {
+        if (state.phase == Phase.loading) add(GameError(Problem.timeout));
+      });
   final Arena arena;
   final Catalog catalog;
   final RoundQueue queue;
@@ -73,7 +79,11 @@ class PlayBloc extends Bloc<PlayEvent, PlayState> {
   final Challenge? challenge;
   final String? code;
   final bool signedIn;
-  late final Timer _timer;
+  final HostCubit? host;
+
+  /// Other players may ask to watch this round.
+  final bool live;
+  Timer? _timer;
   Timer? _pulse;
   final _elapsed = Stopwatch();
   bool _leaving = false;
@@ -86,6 +96,12 @@ class PlayBloc extends Bloc<PlayEvent, PlayState> {
       switch (msg['type']) {
         case 'playzo:error':
           add(GameError());
+        case 'playzo:frame':
+          final html = msg['html'];
+          if (game.original case final String slug
+              when html is String && state.phase == Phase.playing) {
+            host?.frame(slug, html, msg['rtl'] == true);
+          }
         case 'playzo:save':
           final value = msg['progress'];
           if ((value is Map || value is List) &&
@@ -117,25 +133,18 @@ class PlayBloc extends Bloc<PlayEvent, PlayState> {
           }
         case Loaded():
           if (state.phase != Phase.loading || _leaving) return;
-          _timer.cancel();
+          _timer?.cancel();
           emit(const PlayState(Phase.starting));
-          final round = signedIn
-              ? await queue.schedule(
-                  () => arena.start(
-                    game.id,
-                    challengeId: challenge?.id,
-                    code: code,
-                  ),
-                )
-              : const Round();
+          final round = signedIn ? await _start() : const Round();
           if (emit.isDone || _leaving) {
             if (round.id case final String id) _endEarly(id);
             return;
           }
           if (round.id case final String id) {
-            _pulse = Timer.periodic(const Duration(seconds: 15), (_) {
+            // A watch request reaches the player with the next heartbeat.
+            _pulse = Timer.periodic(Duration(seconds: live ? 8 : 15), (_) {
               if (!_leaving && state.phase == Phase.playing) {
-                unawaited(arena.pulse(id).catchError((Object _) {}));
+                unawaited(_beat(id));
               }
             });
           }
@@ -157,23 +166,18 @@ class PlayBloc extends Bloc<PlayEvent, PlayState> {
           }
         case Finish():
           if (state.phase != Phase.playing || _leaving) return;
-          final id = state.round?.id;
+          final id = state.round?.id, offline = state.round?.offline ?? false;
           _pulse?.cancel();
           emit(const PlayState(Phase.submitting));
           final result = id == null
               ? Result(
                   score: event.score,
+                  offline: offline,
                   won: challenge == null
                       ? null
                       : event.score >= challenge!.target,
                 )
-              : await queue.schedule(
-                  () => arena.finish(
-                    id,
-                    score: event.score,
-                    signature: event.signature,
-                  ),
-                );
+              : await _submit(id, event);
           emit(PlayState(Phase.complete, result: result));
         case Leave():
           _release();
@@ -184,11 +188,56 @@ class PlayBloc extends Bloc<PlayEvent, PlayState> {
     }
   }
 
+  // Originals are packaged with the app, so a lost connection never stops them.
+  bool get _packaged => game.original != null && challenge == null;
+
+  Future<Round> _start() async {
+    final request = queue.schedule(
+      () => arena.start(
+        game.id,
+        challengeId: challenge?.id,
+        code: code,
+        live: live,
+      ),
+    );
+    if (!_packaged) return request;
+    try {
+      return await request.timeout(const Duration(seconds: 4));
+    } on TimeoutException {
+      request.then<void>((round) {
+        if (round.id case final String id) _endEarly(id);
+      }, onError: (Object _) {});
+    } on Problem catch (problem) {
+      if (problem != Problem.offline && problem != Problem.server) rethrow;
+    }
+    return const Round(offline: true);
+  }
+
+  Future<Result> _submit(String id, Finish event) async {
+    try {
+      return await queue.schedule(
+        () => arena.finish(id, score: event.score, signature: event.signature),
+      );
+    } on Problem catch (problem) {
+      if (!_packaged || problem != Problem.offline) rethrow;
+      return Result(score: event.score, offline: true);
+    }
+  }
+
+  Future<void> _beat(String id) async {
+    try {
+      final request = await arena.pulse(id, watchId: host?.watchId);
+      if (!_leaving) host?.pulsed(request);
+    } catch (_) {
+      // The next heartbeat retries.
+    }
+  }
+
   void _endEarly(String id) {
     unawaited(
       queue
           .schedule(() => arena.pulse(id, leave: true))
-          .catchError((Object _) {}),
+          .then<void>((_) {}, onError: (Object _) {}),
     );
   }
 
@@ -196,6 +245,7 @@ class PlayBloc extends Bloc<PlayEvent, PlayState> {
     if (_leaving) return;
     _leaving = true;
     _pulse?.cancel();
+    if (live) host?.idle();
     final id = state.round?.id;
     if (id == null || state.phase != Phase.playing) return;
     if (challenge != null || _elapsed.elapsed.inSeconds < 1) {
@@ -211,7 +261,7 @@ class PlayBloc extends Bloc<PlayEvent, PlayState> {
 
   @override
   Future<void> close() {
-    _timer.cancel();
+    _timer?.cancel();
     _release();
     return super.close();
   }

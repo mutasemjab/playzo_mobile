@@ -1,8 +1,10 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const en = document.documentElement.lang === 'en';
-  const say = (ar, english) => en ? english : ar;
+  const lang = document.documentElement.lang;
+  const rtl = lang === 'ar' || lang === 'ur';
+  // Other languages are looked up by the English text, which is also the fallback.
+  const say = (ar, english) => lang === 'ar' ? ar : window.playzoWords?.[english] ?? english;
   const kind = document.body.dataset.game;
   const accents = {
     twins: ['#284aa8', '#49efd2'],
@@ -45,11 +47,13 @@
   const send = (event, data={}) => {
     if (parent !== window) parent.postMessage({type:'playzo:'+event,...data}, '*');
   };
-  document.documentElement.dir = say('rtl','ltr');
+  document.documentElement.dir = rtl ? 'rtl' : 'ltr';
   document.body.style.setProperty('--accent', accents[kind][0]);
   document.body.style.setProperty('--second', accents[kind][1]);
   let round = 0, score = 0, chain = 0, best = 0, deadline = 0, timer;
   let active = false, busy = false, deck = [], ticket = 0, count;
+  // Returns the tile the demo robot should press next, if there is one yet.
+  let solve = null, demo = false;
   const later = (delay, callback) => {
     const at = ticket;
     setTimeout(() => { if (active && ticket === at) callback(); }, delay);
@@ -84,6 +88,7 @@
   };
   function options(values, index = 0, hint = '') {
     const nodes = values.map(label => button(label, chosen => answer(chosen,nodes[index],hint)));
+    solve = () => nodes[index];
   }
   const numberOptions = correct => {
     const answers = randomize([correct,...randomize([1,-1,2,-2,3,4,5,9]).slice(0,3).map(d => d+correct)]);
@@ -91,15 +96,15 @@
   };
   function quiz() {
     const entry = deck.pop();
-    $('question').textContent = entry[en ? 1 : 0];
-    const values = entry.slice(2).map(v => v.split('|')[en?1:0] ?? v);
+    $('question').textContent = say(entry[0],entry[1]);
+    const values = entry.slice(2).map(v => say(...v.split('|').concat(v)));
     const shuffled = randomize(values);
     options(shuffled,shuffled.indexOf(values[0]),say('الإجابة ','Answer ') + values[0]);
   }
   function logic() {
     const fact = deck.pop();
-    $('question').textContent = fact[en?1:0];
-    options([say('صح','True'),say('خدعة','False')],fact[2]?0:1,fact[en?4:3]);
+    $('question').textContent = say(fact[0],fact[1]);
+    options([say('صح','True'),say('خدعة','False')],fact[2]?0:1,say(fact[3],fact[4]));
   }
   function math() {
     $('question').textContent = say('كم الناتج؟','Solve the equation');
@@ -136,6 +141,7 @@
     $('question').textContent = say('أيّ سهم يختلف؟','Find the odd arrow');
     const size = 3+Math.floor(round/3), target = int(size*size);
     const cells = grid(size, chosen => answer(chosen,cells[target]));
+    solve = () => cells[target];
     const angle = int(4)*90;
     cells.forEach((cell,i) => {
       const arrow = document.createElement('i');
@@ -156,6 +162,7 @@
       later(160,()=>chosen.classList.remove('lit'));
       if (++cursor === steps.length) answer(chosen,chosen);
     });
+    solve = () => cells[steps[cursor]];
     cells.forEach(c=>c.disabled=true);
     steps.forEach((index,i) => {
       later(i*570+240,()=>cells[index].classList.add('lit'));
@@ -169,7 +176,7 @@
   }
   function ink() {
     $('question').textContent = say('اختر لون الحبر','Choose the ink color');
-    const names = en ? ['Red','Green','Blue','Yellow'] : ['أحمر','أخضر','أزرق','أصفر'];
+    const names = [say('أحمر','Red'),say('أخضر','Green'),say('أزرق','Blue'),say('أصفر','Yellow')];
     const color = int(4);
     puzzle.className = 'ink';
     puzzle.textContent = names[(color+1+int(3))%4];
@@ -179,6 +186,7 @@
   }
   function reset() {
     ticket++;
+    solve = null;
     board.replaceChildren();
     board.className = puzzle.className = '';
     puzzle.removeAttribute('style');
@@ -202,13 +210,14 @@
     const at = ticket;
     const live = () => active && !busy && at === ticket;
     mini({
-      puzzle, board, round, int, randomize, say, en, options, numberOptions,
+      puzzle, board, round, int, randomize, say, lang, rtl, options, numberOptions,
       title: (ar, english) => { $('question').textContent = say(ar, english); },
       hint: text => { $('message').textContent = text; },
       done: (success, note) => { if(live()) resolve(success, note); },
       button: (text, fn) => button(text, node => { if(live()) fn(node); }),
       grid: (n, fn) => grid(n, (cell,i) => { if(live()) fn(cell,i); }),
       wait: (delay, fn) => later(delay, () => { if(live()) fn(); }),
+      robot: fn => { solve = fn; },
       live
     });
   }
@@ -227,6 +236,7 @@
   function start(data) {
     if (active) return;
     active = true;
+    demo = data.demo === true;
     best = Math.max(best,Number(data.progress?.best)||0);
     round = score = chain = 0;
     count = kind === 'memory' ? 7 : 10;
@@ -243,13 +253,66 @@
     timer = setInterval(tick,160);
     tick();
     next();
+    if (demo) robot();
+  }
+
+  // A labelled demo that plays by itself. It uses the same buttons as a player.
+  function robot() {
+    if (!active) return;
+    const tile = busy ? null : solve?.();
+    if (tile && !tile.disabled) {
+      tile.classList.add('tap');
+      setTimeout(() => tile.classList.remove('tap'),260);
+      tile.click();
+    }
+    setTimeout(robot,{pulse:30,reflex:210,spark:480,lanes:240,catcher:240}[kind] || 750+int(750));
+  }
+
+  // Live watching sends the board's markup, so no screen recording is needed.
+  const stage = document.querySelector('main');
+  let lastFrame = '', queued = false;
+  const frame = () => {
+    queued = false;
+    const html = stage.innerHTML;
+    if (html === lastFrame || html.length > 16000) return;
+    lastFrame = html;
+    send('frame',{html,rtl});
+  };
+  const observer = new MutationObserver(() => {
+    if (!queued) { queued = true; setTimeout(frame,90); }
+  });
+  function watch(on) {
+    observer.disconnect();
+    lastFrame = '';
+    if (!on) return;
+    observer.observe(stage,{subtree:true,childList:true,characterData:true,attributes:true});
+    frame();
+  }
+
+  // Frames come from another player's device. Only inert layout markup is kept.
+  const tags = new Set(['HEADER','FOOTER','SECTION','DIV','SPAN','SMALL','B','I','H1','BUTTON']);
+  const attributes = new Set(['id','class','dir','style','disabled']);
+  function mirror(data) {
+    const page = new DOMParser().parseFromString(String(data.html).slice(0,16000),'text/html');
+    for (const node of page.body.querySelectorAll('*')) {
+      if (!tags.has(node.tagName)) { node.remove(); continue; }
+      for (const {name,value} of [...node.attributes]) {
+        if (!attributes.has(name) || (name === 'style' && /url|image|\\/i.test(value))) node.removeAttribute(name);
+      }
+    }
+    stage.inert = true;
+    document.documentElement.dir = data.rtl === true ? 'rtl' : 'ltr';
+    stage.replaceChildren(...page.body.childNodes);
   }
   function intro() {
     board.className = 'solo';
     button(say('العب الآن','Play now'),()=>start({})).className = 'go';
   }
   window.addEventListener('message',e=>{
-    if (e.source === parent && e.data?.type==='playzo:init') start(e.data);
+    if (e.source !== parent) return;
+    if (e.data?.type === 'playzo:init') start(e.data);
+    if (e.data?.type === 'playzo:watch') watch(e.data.on === true);
+    if (e.data?.type === 'playzo:mirror') mirror(e.data);
   });
   let y;
   document.addEventListener('touchstart',e=>{y=e.touches[0]?.clientY},{passive:true});

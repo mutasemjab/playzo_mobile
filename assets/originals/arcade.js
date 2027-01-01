@@ -30,7 +30,9 @@ const arcade = (() => {
       marker.style.left=position+'%';
     });
     board.className='solo';
-    button(say('توقّف','Stop'),()=>done(position>=left&&position<=left+width)).classList.add('go');
+    const stop=button(say('توقّف','Stop'),()=>done(position>=left&&position<=left+width));
+    stop.classList.add('go');
+    api.robot(()=>position>left+width*.3&&position<left+width*.7?stop:null);
   }
 
   function lanesGame(api,collect) {
@@ -60,6 +62,8 @@ const arcade = (() => {
       last=target;
       const item=piece(puzzle,'falling',collect?'💎':'🚧');
       position(item,target);
+      const goal=collect?target:(target+1)%count;
+      api.robot(()=>(collect?lane!==target:lane===target)?board.children[goal]:null);
       const period=1260-round*49;
       hint(say('المس زر المسار · ','Tap a lane · ')+(passes+1)+' / 3');
       animate(api,ms=>{
@@ -97,10 +101,11 @@ const arcade = (() => {
       hint('★ '+hits+' / 3 · '+say('فرص ','Chances ')+(7-jumps));
       wait(1100-round*55,()=>{if(ticket===jumps)jump();});
     }
+    api.robot(()=>cells[target]);
     jump();
   }
 
-  function reflex({title,int,wait,round,button,board,say,done}) {
+  function reflex({title,int,wait,round,button,board,say,done,robot}) {
     title('انتظر اللون الأخضر','Wait for green');
     board.className='solo';
     let start;
@@ -111,6 +116,7 @@ const arcade = (() => {
     });
     const limit=1050-round*52;
     pad.className='signal';
+    robot(()=>start?pad:null);
     wait(750+int(1550),()=>{
       pad.classList.add('go');
       pad.textContent=say('اضغط الآن','GO!');
@@ -119,7 +125,7 @@ const arcade = (() => {
     });
   }
 
-  function cups({title,button,board,say,done,int,wait,round}) {
+  function cups({title,button,board,say,done,int,wait,round,robot}) {
     title('راقب مكان النجمة','Follow the star');
     board.className='cups';
     const goal=int(3);
@@ -137,6 +143,7 @@ const arcade = (() => {
       cup.style.transitionDuration=speed+'ms';
       return cup;
     });
+    robot(()=>ready?cups[goal]:null);
     let last=-1,changes=0;
     function swap(){
       const a=last===0?1:last===1?0:int(2);

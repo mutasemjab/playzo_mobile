@@ -245,8 +245,9 @@ class _AccessFormState extends State<_AccessForm> {
                                   prefixIcon: const Icon(I.envelope),
                                 ),
                                 validator: (s) =>
-                                    RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                                        .hasMatch(s!.trim())
+                                    RegExp(
+                                      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                                    ).hasMatch(s!.trim())
                                     ? null
                                     : l.invalidEmail,
                               ),
@@ -624,7 +625,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
                 children: [
                   for (final item in categories)
                     Pill(
-                      item.label(context.ar),
+                      item.label(context.lang),
                       icon: selected.contains(item.id) ? P.check : P.plus,
                       filled: selected.contains(item.id),
                       onTap: () => setState(() {

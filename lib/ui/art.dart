@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../core/environment.dart';
 import '../data/packaged_catalog.dart';
+import '../domain/game_names.dart';
 import 'kit.dart';
 
 extension GameArtwork on Game {
@@ -17,23 +18,24 @@ extension GameArtwork on Game {
     return null;
   }
 
-  String label(BuildContext context) =>
-      context.ar ? Originals.labels[original]?.ar ?? name : name;
+  String label(BuildContext context) => context.ar
+      ? Originals.labels[original] ?? name
+      : GameNames.games[context.lang]?[original]?.name ?? name;
 
   String? get localCover {
     if (cover != null && !cover!.path.contains('/assets/playzo/cards/')) {
       return null;
     }
-    final key = original ?? (external ? url.pathSegments.last : null);
+    final key = original ?? (mentogames ? url.pathSegments.last : null);
     return key != null && RegExp(r'^[a-z0-9-]+$').hasMatch(key)
         ? 'assets/cards/$key.svg'
         : null;
   }
 
   String subtitle(BuildContext context) {
-    if (external) return context.l.mentoDescription;
-    if (!context.ar && Originals.labels.containsKey(original)) {
-      return Originals.labels[original]!.hint;
+    if (mentogames) return context.l.mentoDescription;
+    if (GameNames.games[context.lang]?[original] case final text?) {
+      return text.hint;
     }
     if (context.ar) return description;
     return switch (bundled) {

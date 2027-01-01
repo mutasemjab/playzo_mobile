@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../ui/kit.dart';
+import '../play/player.dart';
 import 'catalog_bloc.dart';
 import 'details.dart';
 
@@ -101,7 +102,7 @@ class _ExploreState extends State<Explore> {
                   ),
                   for (final c in categories)
                     Pill(
-                      c.label(context.ar),
+                      c.label(context.lang),
                       filled: c.id == category,
                       onTap: () {
                         setState(() => category = c.id);
@@ -160,7 +161,11 @@ class _ExploreState extends State<Explore> {
                             key: ValueKey(g.id),
                             delay: (i % 6) * 35,
                             child: TapScale(
-                              onTap: () => showDetails(context, g),
+                              onTap: () => launchGame(
+                                context,
+                                g,
+                                source: context.read<CatalogBloc>(),
+                              ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(23),
                                 child: Stack(
@@ -211,7 +216,7 @@ class _ExploreState extends State<Explore> {
                                           ),
                                           const SizedBox(height: 4),
                                           Text(
-                                            g.category.label(context.ar),
+                                            g.category.label(context.lang),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: const TextStyle(

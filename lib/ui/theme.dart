@@ -100,7 +100,12 @@ ThemeData playTheme({required bool dark, required bool ar}) {
 
 extension PlayContext on BuildContext {
   Strings get l => Strings.of(this);
-  bool get ar => l.localeName == 'ar';
+  String get lang => l.localeName;
+  bool get ar => lang == 'ar';
+  bool get rtl => Directionality.of(this) == TextDirection.rtl;
+
+  /// Letters in these scripts join, so spacing them breaks words.
+  bool get joined => const {'ar', 'ur', 'hi', 'bn'}.contains(lang);
   ColorScheme get colors => Theme.of(this).colorScheme;
   bool get dark => colors.brightness == Brightness.dark;
   Color get muted => colors.onSurfaceVariant;
@@ -112,7 +117,7 @@ extension PlayContext on BuildContext {
     fontWeight: FontWeight.w800,
     fontSize: size,
     height: 1.2,
-    letterSpacing: ar ? 0 : -.7,
+    letterSpacing: joined ? 0 : -.7,
   );
   String explain(Problem? problem) => switch (problem) {
     Problem.offline => l.offline,

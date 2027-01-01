@@ -120,8 +120,12 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
   }) async {
     final generation = ++_generation;
     final page = append ? state.page + 1 : 1;
+    // The main list is the reel: a new order every time, unseen games first.
+    final reel = _ownsEdits && query.shelf == Shelf.feed;
     final useExclusions =
-        append && query.shelf == Shelf.feed && state.games.length <= 100;
+        append &&
+        query.shelf == Shelf.feed &&
+        (reel || state.games.length <= 100);
     emit(
       append ? state.copy(busy: true) : CatalogState(query: query, busy: true),
     );
@@ -131,20 +135,20 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
         category: query.category,
         search: query.search,
         page: useExclusions ? 1 : page,
+        // The server accepts 100. Older ones were on screen, so it knows them.
         exclude: useExclusions
-            ? state.games.map((g) => g.id).toList()
+            ? state.games.reversed.take(100).map((g) => g.id).toList()
             : const [],
+        reel: reel,
       );
       if (emit.isDone || generation != _generation) return;
       final seen = state.games.map((game) => game.id).toSet();
-      final games = [
-        ...state.games,
-        ...result.items.where((game) => seen.add(game.id)),
-      ];
+      final fresh = result.items.where((game) => seen.add(game.id)).toList();
+      final games = [...state.games, ...fresh];
       emit(
         state.copy(
           games: games,
-          more: result.more && result.items.isNotEmpty,
+          more: result.more && (reel ? fresh : result.items).isNotEmpty,
           page: page,
         ),
       );
@@ -161,7 +165,7 @@ class CardCubit extends LoadCubit<Game> {
   final Catalog catalog;
   Future<Game?> favorite(Game game) => run(() async {
     await catalog.save(game.id, favorite: !game.favorite);
-    return game.withFavorite(!game.favorite);
+    return game.mark(favorite: !game.favorite);
   });
   Future<Game?> rate(Game game, int value) => run(() async {
     await catalog.save(game.id, rating: value);

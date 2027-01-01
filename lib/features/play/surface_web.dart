@@ -8,31 +8,44 @@ import '../../ui/kit.dart';
 
 class GameSurface extends StatefulWidget {
   const GameSurface({
-    required this.url,
-    this.prefetch,
+    this.url,
     this.markup,
+    this.external = false,
     required this.loaded,
     required this.message,
-    required this.init,
+    this.failed,
+    this.init,
+    this.feed,
     super.key,
-  });
-  final Uri url;
+  }) : assert(url != null || markup != null);
+  final Uri? url;
   final String? markup;
-  final Uri? prefetch;
+
+  /// A game on another origin than the app's server.
+  final bool external;
   final VoidCallback loaded;
   final ValueChanged<String> message;
+  final ValueChanged<Problem>? failed;
   final String? init;
+
+  /// Further JSON messages for the game.
+  final Stream<String>? feed;
   @override
   State<GameSurface> createState() => _GameSurfaceState();
 }
 
 class _GameSurfaceState extends State<GameSurface> {
   web.HTMLIFrameElement? frame;
-  web.HTMLLinkElement? hint;
   final _subscriptions = <StreamSubscription<dynamic>>[];
   void attach(Object node) {
     final view = frame = node as web.HTMLIFrameElement;
-    view.setAttribute('sandbox', 'allow-scripts');
+    view.setAttribute(
+      'sandbox',
+      'allow-scripts${widget.external ? ' allow-same-origin' : ''}',
+    );
+    if (widget.feed case final Stream<String> feed) {
+      _subscriptions.add(feed.listen(post));
+    }
     view.referrerPolicy = 'no-referrer';
     view.style.border = '0';
     view.style.backgroundColor = '#0d0e14';
@@ -40,7 +53,7 @@ class _GameSurfaceState extends State<GameSurface> {
     _subscriptions.add(
       web.window.onMessage.listen((event) {
         if (!mounted ||
-            event.origin != 'null' ||
+            (!widget.external && event.origin != 'null') ||
             !event.source.strictEquals(view.contentWindow).toDart) {
           return;
         }
@@ -56,19 +69,11 @@ class _GameSurfaceState extends State<GameSurface> {
       view.onLoad.listen((_) {
         if (!mounted) return;
         widget.loaded();
-        if (widget.prefetch case final Uri target) {
-          hint?.remove();
-          hint = web.HTMLLinkElement()
-            ..rel = 'prefetch'
-            ..as = 'document'
-            ..href = target.toString();
-          web.document.head?.appendChild(hint!);
-        }
       }),
     );
     _subscriptions.add(
       view.onError.listen((_) {
-        if (mounted) widget.message('{"type":"playzo:error"}');
+        if (mounted) widget.failed?.call(Problem.unsupported);
       }),
     );
     if (widget.markup case final String doc) {
@@ -78,14 +83,16 @@ class _GameSurfaceState extends State<GameSurface> {
     }
   }
 
+  void post(String json) => frame?.contentWindow?.postMessage(
+    (jsonDecode(json) as Object?).jsify(),
+    '*'.toJS,
+  );
+
   @override
   void didUpdateWidget(GameSurface oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.init != null && oldWidget.init != widget.init) {
-      frame?.contentWindow?.postMessage(
-        (jsonDecode(widget.init!) as Object?).jsify(),
-        '*'.toJS,
-      );
+      post(widget.init!);
     }
   }
 
@@ -94,7 +101,6 @@ class _GameSurfaceState extends State<GameSurface> {
     for (final sub in _subscriptions) {
       sub.cancel();
     }
-    hint?.remove();
     frame?.remove();
     super.dispose();
   }

@@ -331,7 +331,7 @@ class _SubmissionFormState extends State<_SubmissionForm> {
                   for (final c in items)
                     DropdownMenuItem(
                       value: c.id,
-                      child: Text(c.label(context.ar)),
+                      child: Text(c.label(context.lang)),
                     ),
                 ],
                 onChanged: (v) => categoryId = v,

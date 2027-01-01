@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'game_names.dart';
+
 enum Shelf { feed, originals, trending, everyone, recent, favorites }
 
 enum Problem {
@@ -26,7 +28,8 @@ class Category {
   const Category(this.id, this.name, this.arabic);
   final int id;
   final String name, arabic;
-  String label(bool ar) => ar ? arabic : name;
+  String label(String lang) =>
+      lang == 'ar' ? arabic : GameNames.categories[lang]?[name] ?? name;
 }
 
 class Game {
@@ -44,25 +47,29 @@ class Game {
     this.rating,
     this.mine,
     this.favorite = false,
+    this.liked = false,
+    this.likes = 0,
+    this.provider,
     this.target = 100,
     this.max = 1000000,
     this.signed = false,
     this.audience = 0,
     this.original,
   });
-  final String? original;
-  bool get external =>
+  final String? original, provider;
+  bool get mentogames =>
       url.host == 'mentogames.com' && url.path.startsWith('/embed/');
+  bool get external => provider != null || mentogames;
   bool get localPreview => id < 0;
-  final int id, plays, target, max, audience;
+  final int id, plays, likes, target, max, audience;
   final int? high, best, mine;
-  final bool favorite, signed;
+  final bool favorite, liked, signed;
   final double? rating;
   final String name, description;
   final Uri url;
   final Uri? cover, preview;
   final Category category;
-  Game withFavorite(bool value) => Game(
+  Game mark({bool? favorite, bool? liked}) => Game(
     id: id,
     name: name,
     description: description,
@@ -75,7 +82,16 @@ class Game {
     best: best,
     rating: rating,
     mine: mine,
-    favorite: value,
+    favorite: favorite ?? this.favorite,
+    liked: liked ?? this.liked,
+    likes:
+        likes +
+        (liked == null || liked == this.liked
+            ? 0
+            : liked
+            ? 1
+            : -1),
+    provider: provider,
     target: target,
     max: max,
     signed: signed,
@@ -161,7 +177,8 @@ class Invitation {
 }
 
 class Round {
-  const Round({this.id, this.progress, this.expires});
+  const Round({this.id, this.progress, this.expires, this.offline = false});
+  final bool offline;
   final String? id;
   final Object? progress;
   final DateTime? expires;
@@ -177,7 +194,9 @@ class Result {
     this.verified = false,
     this.xp = 0,
     this.coins = 0,
+    this.offline = false,
   });
+  final bool offline;
   final int score, xp, coins;
   final int? best;
   final Player? profile;
@@ -220,3 +239,20 @@ typedef Analytics = ({
   int micros,
   int rate,
 });
+
+typedef PeerServers = ({List<Map<String, dynamic>> servers, bool relay});
+
+class WatchRequest {
+  const WatchRequest(this.id, this.name, this.offer, this.connection);
+  final String id, name, offer;
+  final PeerServers connection;
+}
+
+class LivePlayer {
+  const LivePlayer(this.id, this.name, this.title, this.original);
+  final int id;
+  final String name;
+  final String? title, original;
+}
+
+typedef LiveRoom = ({List<LivePlayer> players, PeerServers connection});

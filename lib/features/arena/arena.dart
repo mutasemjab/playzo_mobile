@@ -145,7 +145,7 @@ class _ChallengeTileState extends State<ChallengeTile> {
                 end: -23,
                 top: 5,
                 child: Transform.rotate(
-                  angle: context.ar ? -.25 : .25,
+                  angle: context.rtl ? -.25 : .25,
                   child: Icon(
                     icon,
                     color: Colors.white.withValues(alpha: .14),

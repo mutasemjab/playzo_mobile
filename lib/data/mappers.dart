@@ -44,6 +44,9 @@ Game gameFrom(Json row) => Game(
   high: row['high_score'],
   best: row['my_best'],
   favorite: row['is_favorite'] == true,
+  liked: row['is_liked'] == true,
+  likes: number(row['likes']),
+  provider: row['provider'] as String?,
   rating: (row['rating'] as num?)?.toDouble(),
   mine: row['my_rating'],
   target: number(row['target_score']),
@@ -76,4 +79,9 @@ Submission submissionFrom(Json row) => Submission(
   status: row['status'],
   preview: row['preview_url'],
   note: row['review_note'],
+);
+
+PeerServers serversFrom(Json row) => (
+  servers: (row['servers'] as List).cast<Json>(),
+  relay: row['relay'] == true,
 );

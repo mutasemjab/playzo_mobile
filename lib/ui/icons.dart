@@ -27,6 +27,15 @@ abstract final class PhosphorIconsRegular {
   static const arrowClockwise = IconData(0xe036, fontFamily: 'PhosphorRegular');
   static const bookmarkSimple = IconData(0xe0ea, fontFamily: 'PhosphorRegular');
   static const caretLeft = IconData(0xe138, fontFamily: 'PhosphorRegular');
+  static const chatCircle = IconData(0xe168, fontFamily: 'PhosphorRegular');
+  static const dotsThree = IconData(0xe1fe, fontFamily: 'PhosphorRegular');
+  static const microphone = IconData(0xe326, fontFamily: 'PhosphorRegular');
+  static const microphoneSlash = IconData(
+    0xe328,
+    fontFamily: 'PhosphorRegular',
+  );
+  static const paperPlane = IconData(0xe398, fontFamily: 'PhosphorRegular');
+  static const robot = IconData(0xe762, fontFamily: 'PhosphorRegular');
   static const caretRight = IconData(0xe13a, fontFamily: 'PhosphorRegular');
   static const chartBar = IconData(0xe150, fontFamily: 'PhosphorRegular');
   static const code = IconData(0xe1bc, fontFamily: 'PhosphorRegular');
@@ -70,6 +79,7 @@ abstract final class PhosphorIconsRegular {
 
 @staticIconProvider
 abstract final class PhosphorIconsFill {
+  static const bookmarkSimple = IconData(0xe0ea, fontFamily: 'PhosphorFill');
   static const coins = IconData(0xe78e, fontFamily: 'PhosphorFill');
   static const compass = IconData(0xe1c8, fontFamily: 'PhosphorFill');
   static const crownSimple = IconData(0xe616, fontFamily: 'PhosphorFill');
@@ -79,6 +89,7 @@ abstract final class PhosphorIconsFill {
   static const heart = IconData(0xe2a8, fontFamily: 'PhosphorFill');
   static const lightning = IconData(0xe2de, fontFamily: 'PhosphorFill');
   static const medal = IconData(0xe320, fontFamily: 'PhosphorFill');
+  static const microphone = IconData(0xe326, fontFamily: 'PhosphorFill');
   static const play = IconData(0xe3d0, fontFamily: 'PhosphorFill');
   static const playCircle = IconData(0xe3d2, fontFamily: 'PhosphorFill');
   static const ranking = IconData(0xed62, fontFamily: 'PhosphorFill');

@@ -4,6 +4,7 @@ import '../studio/studio.dart';
 import '../notifications/inbox.dart';
 import '../notifications/notice_cubit.dart';
 import '../catalog/explore.dart';
+import '../live/live_page.dart';
 import 'account_bloc.dart';
 import 'auth.dart';
 
@@ -108,7 +109,7 @@ class ProfilePage extends StatelessWidget {
               children: [
                 _tile(
                   context,
-                  I.heart,
+                  I.bookmarkSimple,
                   l.favorites,
                   () => context.pushPage(const LibraryPage()),
                 ),
@@ -143,13 +144,8 @@ class ProfilePage extends StatelessWidget {
               ListTile(
                 leading: const Icon(I.translate),
                 title: Text(l.language),
-                trailing: Pill(
-                  context.ar ? 'English' : 'العربية',
-                  onTap: () =>
-                      context.read<SettingsCubit>().language(!context.ar),
-                ),
-                onTap: () =>
-                    context.read<SettingsCubit>().language(!context.ar),
+                trailing: Pill(SettingsCubit.languages[context.lang]!),
+                onTap: () => _pickLanguage(context),
               ),
               if (player != null && context.read<NoticeCubit?>() != null)
                 _tile(
@@ -164,6 +160,7 @@ class ProfilePage extends StatelessWidget {
                 value: context.dark,
                 onChanged: context.read<SettingsCubit>().theme,
               ),
+              if (player != null) const WatchSwitch(),
               _tile(
                 context,
                 I.shieldCheck,
@@ -180,6 +177,11 @@ class ProfilePage extends StatelessWidget {
                           const SizedBox(height: 14),
                           Text(
                             l.privacyBody,
+                            style: const TextStyle(height: 1.7),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            l.livePrivacy,
                             style: const TextStyle(height: 1.7),
                           ),
                           const SizedBox(height: 12),
@@ -226,12 +228,40 @@ class ProfilePage extends StatelessWidget {
     title: Text(title),
     onTap: tap,
     trailing: Icon(
-      context.ar ? I.caretLeft : I.caretRight,
+      context.rtl ? I.caretLeft : I.caretRight,
       color: context.muted,
       size: 20,
     ),
   );
 }
+
+Future<void> _pickLanguage(BuildContext context) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  builder: (sheet) => SafeArea(
+    child: ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(sheet).height * .7,
+      ),
+      child: ListView(
+        shrinkWrap: true,
+        children: [
+          for (final MapEntry(key: code, value: name)
+              in SettingsCubit.languages.entries)
+            ListTile(
+              title: Text(name),
+              selected: code == context.lang,
+              trailing: code == context.lang ? const Icon(P.check) : null,
+              onTap: () {
+                Navigator.pop(sheet);
+                context.read<SettingsCubit>().language(code);
+              },
+            ),
+        ],
+      ),
+    ),
+  ),
+);
 
 class _Guest extends StatelessWidget {
   const _Guest();

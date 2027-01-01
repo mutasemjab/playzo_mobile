@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb, setEquals;
 import 'package:flutter/services.dart';
 
 import 'core/environment.dart';
+import 'domain/peer_link.dart';
 import 'features/account/account_bloc.dart';
 import 'features/notifications/inbox.dart';
 import 'features/account/profile.dart';
@@ -12,6 +13,7 @@ import 'features/arena/arena.dart';
 import 'features/catalog/catalog_bloc.dart';
 import 'features/catalog/feed.dart';
 import 'features/catalog/explore.dart';
+import 'features/live/host_cubit.dart';
 import 'features/play/play_bloc.dart';
 import 'features/play/player.dart';
 import 'features/settings/settings_cubit.dart';
@@ -52,16 +54,26 @@ class PlayzoApp extends StatelessWidget {
             create: (context) =>
                 CatalogBloc(context.read<Catalog>())..add(Browse()),
           ),
+          BlocProvider(
+            create: (context) =>
+                HostCubit(context.read<Live>(), context.read<LinkFactory>()),
+          ),
         ],
         child: BlocBuilder<SettingsCubit, Settings>(
           builder: (context, state) {
             return MaterialApp(
               title: 'Playzo',
               debugShowCheckedModeBanner: false,
-              theme: playTheme(dark: false, ar: state.arabic),
-              darkTheme: playTheme(dark: true, ar: state.arabic),
+              theme: playTheme(
+                dark: false,
+                ar: const {'ar', 'ur'}.contains(state.lang),
+              ),
+              darkTheme: playTheme(
+                dark: true,
+                ar: const {'ar', 'ur'}.contains(state.lang),
+              ),
               themeMode: state.dark ? ThemeMode.dark : ThemeMode.light,
-              locale: Locale(state.arabic ? 'ar' : 'en'),
+              locale: Locale(state.lang),
               supportedLocales: Strings.supportedLocales,
               localizationsDelegates: Strings.localizationsDelegates,
               themeAnimationDuration: const Duration(milliseconds: 330),
@@ -85,15 +97,35 @@ class _StartState extends State<_Start> {
   StreamSubscription<Uri>? links;
   String? waiting;
   bool restoring = true;
+  late final AppLifecycleListener lifecycle;
+  DateTime? hidden;
   @override
   void initState() {
     super.initState();
+    lifecycle = AppLifecycleListener(
+      onShow: reconnect,
+      onHide: () => hidden = DateTime.now(),
+    );
     if (!kIsWeb) {
       links = AppLinks().uriLinkStream.listen((uri) {
         if (mounted) invite(context.read<Environment>().inviteCode(uri));
       }, onError: (Object _) {});
     } else {
       waiting = Uri.base.queryParameters['invite'];
+    }
+  }
+
+  // The app may have opened without a connection, for example on a plane.
+  void reconnect() {
+    final account = context.read<AccountBloc>().state;
+    final feed = context.read<CatalogBloc>();
+    if (account.value == null && account.problem == Problem.offline) {
+      context.read<AccountBloc>().add(Restore());
+    }
+    final away = DateTime.now().difference(hidden ?? DateTime.now());
+    if (away.inMinutes >= 30 ||
+        (feed.state.games.firstOrNull?.localPreview ?? false)) {
+      feed.add(Browse(feed.state.query));
     }
   }
 
@@ -123,6 +155,7 @@ class _StartState extends State<_Start> {
   @override
   void dispose() {
     links?.cancel();
+    lifecycle.dispose();
     super.dispose();
   }
 
@@ -136,6 +169,9 @@ class _StartState extends State<_Start> {
         WidgetsBinding.instance.addPostFrameCallback((_) => invite(waiting));
       }
       if (state.problem == Problem.expired) context.notify(context.l.expired);
+      if (!state.busy && state.value == null) {
+        context.read<HostCubit>().remove();
+      }
     },
     buildWhen: (before, next) {
       final changed =
@@ -260,6 +296,9 @@ class _MainTabsState extends State<_MainTabs> {
             if (i != index) {
               if (!kIsWeb) HapticFeedback.selectionClick();
               context.read<TabsCubit>().change(i);
+            } else if (i == 0) {
+              // Tapping Play again brings new games.
+              context.read<CatalogBloc>().add(Browse());
             }
           },
           child: wide

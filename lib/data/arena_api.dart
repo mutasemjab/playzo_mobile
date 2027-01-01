@@ -40,11 +40,16 @@ class ArenaApi implements Arena {
   }
 
   @override
-  Future<Round> start(int gameId, {int? challengeId, String? code}) async {
+  Future<Round> start(
+    int gameId, {
+    int? challengeId,
+    String? code,
+    bool live = false,
+  }) async {
     final r = await api.request(
       'games/$gameId/sessions',
       method: 'POST',
-      body: {'challenge_id': ?challengeId, 'code': ?code},
+      body: {'challenge_id': ?challengeId, 'code': ?code, 'live': live},
     );
     final data = r['data'] as Json;
     return Round(
@@ -55,12 +60,25 @@ class ArenaApi implements Arena {
   }
 
   @override
-  Future<void> pulse(String sessionId, {bool leave = false}) async {
-    await api.request(
+  Future<WatchRequest?> pulse(
+    String sessionId, {
+    bool leave = false,
+    String? watchId,
+  }) async {
+    final r = await api.request(
       'sessions/$sessionId/pulse',
       method: 'POST',
-      body: {'leave': leave},
+      body: {'leave': leave, if (!leave) 'watch_id': watchId},
     );
+    final watch = r['watch'] as Json?;
+    return watch == null
+        ? null
+        : WatchRequest(
+            watch['id'],
+            watch['name'],
+            watch['offer'],
+            serversFrom(watch['connection']),
+          );
   }
 
   @override

@@ -54,3 +54,5 @@ button.signal.go{background:#acff51}
 .won #message{color:#c2fc58}.miss #message{color:#ff9db4}
 @media (max-height:590px){section{padding-block:8px}h1{font-size:clamp(16px,4.6vw,22px);margin:4px 0 10px}#message{min-height:30px;font-size:13px;margin-top:7px}footer{display:none}#puzzle:not(:empty){margin:4px auto 10px;padding:10px}#puzzle.road{width:100%;padding:0}#puzzle.track{width:100%;padding:0}#answers.grid{width:min(100%,47vh,315px)}button{min-height:44px;padding:7px 5px}}
 @media (max-height:450px) and (orientation:landscape){#answers.grid{width:min(72vh,100%)}#puzzle.crowd{font-size:15px}#puzzle.road{height:40vh;min-height:75px}#puzzle.track{height:65px}}
+/* Shows where the demo robot pressed. */
+button.tap{outline:4px solid #c2fc58;outline-offset:2px;transform:scale(.94)}
